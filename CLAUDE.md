@@ -76,6 +76,8 @@ aprovação de conta e aplica a identidade da igreja (cores + rótulos).
 - `meuCadastro.ts` — grava SÓ a linha da própria pessoa no cadastro único (termo, dados, estado civil, conexão; 42501
   sem termo) e a situação para o aviso `AvisoCadastroUnico.tsx` (só avisa, não bloqueia). Telas `MeuCadastro` e
   `SemConexao` (D4). O texto do termo vem do Check-iFE e passa por `limparTermo` antes de exibir.
+- `fluxoVisitante.ts` — o fluxo do visitante explicado e desenhado (PURO; usa nomes e prazos da igreja; teste confere com
+  `machine.ts`: mudou o funil, atualize aqui). Tela `FluxoVisitante` (SVG) e `fluxoPdf.ts` (PDF no aparelho, jsPDF carregado só ali).
 - `auditoria.ts` — trilha de auditoria (LGPD): quem fez o quê, quando.
 
 ### Apoio

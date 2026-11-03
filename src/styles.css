@@ -2116,3 +2116,32 @@ button.eq-resumo { cursor: default; }
 .ac-termo-cu .mc-termo { margin: 8px 0 0; }
 .ac-termo-cu-nota { margin: 6px 0 0; font-size: 12.5px; color: var(--text-3); }
 .link-btn { background: none; border: 0; padding: 0; margin: 4px 0 0 26px; font: inherit; font-size: 13px; color: var(--acento-texto); text-decoration: underline; cursor: pointer; }
+
+/* ---- Fluxo do visitante (desenho + explicação) ---- */
+.fluxo-visitante { max-width: 900px; }
+.fluxo-visitante .cab-detalhe { margin-bottom: 14px; }
+.fx-cartao { display: block; padding: 20px; margin-bottom: 8px; }
+.fx-desenho { display: block; width: 100%; height: auto; font-family: inherit; }
+.fx-legenda { margin: 12px 0 0; font-size: 12.5px; color: var(--text-3); }
+.fx-titulo { font-family: var(--serif); font-size: 20px; margin: 26px 0 12px; }
+.fx-passos { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
+.fx-passo { display: flex; gap: 14px; align-items: flex-start; margin: 0; padding: 16px 18px; }
+.fx-num { flex: none; width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; color: #fff; font-weight: 700; font-size: 14px; }
+.fx-corpo { min-width: 0; flex: 1; }
+.fx-passo h3, .fx-desvio h3 { margin: 4px 0 10px; font-size: 15.5px; }
+.fx-passo h3 small { font-size: 12px; font-weight: 500; color: var(--text-3); margin-left: 4px; }
+.fx-passo dl, .fx-desvio dl { display: grid; grid-template-columns: 124px 1fr; gap: 6px 12px; margin: 0; font-size: 13.5px; line-height: 1.5; }
+.fx-passo dt, .fx-desvio dt { color: var(--text-3); }
+.fx-passo dd, .fx-desvio dd { margin: 0; color: var(--text-2); min-width: 0; }
+.fx-desvios { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.fx-desvio { display: block; margin: 0; padding: 14px 16px; border-top: 3px solid; }
+.fx-desvio dl { grid-template-columns: 1fr; gap: 2px; }
+.fx-desvio dd { margin-bottom: 8px; }
+.fx-notas { margin: 0; padding-left: 20px; font-size: 14px; line-height: 1.6; color: var(--text-2); }
+.fx-notas li + li { margin-top: 6px; }
+@media (max-width: 640px) {
+  .fx-cartao { padding: 12px 10px; }
+  .fx-passo dl { grid-template-columns: 1fr; gap: 1px; }
+  .fx-passo dd { margin-bottom: 6px; }
+  .fx-desvios { grid-template-columns: 1fr; }
+}

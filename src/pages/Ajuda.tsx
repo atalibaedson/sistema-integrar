@@ -246,6 +246,9 @@ export default function Ajuda() {
       >
         <IcoDownload size={15} /> Baixar manual (PDF)
       </a>
+      <a className="btn btn-sec" href="#/fluxo" style={{ marginBottom: 14, marginLeft: 8 }}>
+        <IcoMapa size={15} /> Ver o fluxo do visitante
+      </a>
 
       <div className="filter-bar">
         <div className="search-box" style={{ flex: 1, maxWidth: 360 }}>

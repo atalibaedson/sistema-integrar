@@ -48,7 +48,7 @@ export default function Jornada() {
       <div className="cab-detalhe">
         <div>
           <h1 className="titulo-pagina">Jornada</h1>
-          <p className="subtitulo">Arraste o cartão para avançar a etapa — ou clique para abrir a ficha.</p>
+          <p className="subtitulo">Arraste o cartão para avançar a etapa — ou clique para abrir a ficha. <a href="#/fluxo">Entenda o fluxo</a></p>
         </div>
         <button type="button" className={`pilula ${mostrarExcecoes ? 'sel' : ''}`} onClick={() => setMostrarExcecoes(!mostrarExcecoes)}>
           <i className="pilula-ponto" style={{ background: STATUS_COR.em_espera }} />

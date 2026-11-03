@@ -13,7 +13,7 @@ import { useIgrejasDoUsuario, useVinculos, type IgrejaAcesso, trocarIgreja, lemb
 import { getIgrejaAtiva, getIgrejaPadraoDoSite, paginaSegueEndereco, rotaDeCadastroPublico } from './nuvem'
 import { aplicarRotulos, rotuloPapel, type Usuario } from './types'
 import { corDeContraste } from './tema'
-import { IcoAjuda, IcoAuditoria, IcoPerfil, IcoCasa, IcoConfig, IcoJornada, IcoLua, IcoMais, IcoMenu, IcoPainel, IcoRelatorios, IcoSair, IcoSino, IcoSol, IcoTrocar, IcoUserCheck, IcoUserPlus, IcoUsuarios } from './icones'
+import { IcoAjuda, IcoAuditoria, IcoPerfil, IcoCasa, IcoConfig, IcoJornada, IcoLua, IcoMais, IcoMapa, IcoMenu, IcoPainel, IcoRelatorios, IcoSair, IcoSino, IcoSol, IcoTrocar, IcoUserCheck, IcoUserPlus, IcoUsuarios } from './icones'
 import { useAvisos } from './avisos'
 import { renovarAssinaturaPush } from './push'
 import { lazyComRecarga } from './carregar'
@@ -41,6 +41,7 @@ const Relatorios = lazyComRecarga(() => import('./pages/Relatorios'))
 const VisitanteDados = lazyComRecarga(() => import('./pages/VisitanteDados'))
 const Avisos = lazyComRecarga(() => import('./pages/Avisos'))
 const MeuCadastro = lazyComRecarga(() => import('./pages/MeuCadastro'))
+const FluxoVisitante = lazyComRecarga(() => import('./pages/FluxoVisitante'))
 const SemConexao = lazyComRecarga(() => import('./pages/SemConexao'))
 
 type ItemMenu = { rota: string; icone: (p: { size?: number }) => JSX.Element; rotulo: string }
@@ -70,6 +71,7 @@ const MENU: { secao: string; itens: ItemMenu[] }[] = [
   {
     secao: 'Igreja',
     itens: [
+      { rota: '/fluxo', icone: IcoMapa, rotulo: 'Fluxo do visitante' },
       { rota: '/meu-cadastro', icone: IcoPerfil, rotulo: 'Meu cadastro' },
       { rota: '/config', icone: IcoConfig, rotulo: 'Configurações' },
       { rota: '/ajuda', icone: IcoAjuda, rotulo: 'Ajuda' },
@@ -92,6 +94,7 @@ const NAV_MAIS: ItemMenu[] = [
   { rota: '/aprovacoes', icone: IcoUserCheck, rotulo: 'Aprovações' },
   { rota: '/sem-conexao', icone: IcoUsuarios, rotulo: 'Sem conexão' },
   { rota: '/auditoria', icone: IcoAuditoria, rotulo: 'Auditoria' },
+  { rota: '/fluxo', icone: IcoMapa, rotulo: 'Fluxo do visitante' },
   { rota: '/meu-cadastro', icone: IcoPerfil, rotulo: 'Meu cadastro' },
   { rota: '/config', icone: IcoConfig, rotulo: 'Configurações' },
   { rota: '/ajuda', icone: IcoAjuda, rotulo: 'Ajuda' },
@@ -371,6 +374,7 @@ export default function App() {
   else if (rota === '/auditoria') pagina = <Auditoria />
   else if (rota === '/config') pagina = <Configuracoes />
   else if (rota === '/ajuda') pagina = <Ajuda />
+  else if (rota === '/fluxo') pagina = <FluxoVisitante />
   else if (rota === '/meu-cadastro') pagina = <MeuCadastro />
   else if (rota === '/sem-conexao') pagina = <SemConexao />
   else pagina = paginaInicial
