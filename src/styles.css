@@ -1585,6 +1585,13 @@ details summary:hover { color: var(--acento-texto); }
 .aprov-acoes { display: flex; flex-direction: column; gap: 6px; min-width: 180px; }
 .aprov-acoes .btn { justify-content: center; }
 .aprov-secao { margin-top: 22px; }
+/* De que igreja é o pedido (quem atende duas igrejas aprova na certa) e "é de outra igreja" */
+.aprov-igreja { flex-wrap: wrap; border-radius: 12px; margin-bottom: 16px; }
+.aprov-igreja span { color: var(--text-2); }
+.aprov-para { display: inline-flex; align-items: center; gap: 5px; font-size: 12.5px; color: var(--acento-texto); }
+.aprov-mover { display: flex; flex-direction: column; gap: 6px; padding-top: 4px; border-top: 1px solid var(--border); }
+.aprov-mover > span { font-size: 12px; color: var(--text-2); }
+.aprov-link { background: none; border: 0; padding: 4px 0; font: inherit; font-size: 12.5px; color: var(--acento-texto); text-decoration: underline; cursor: pointer; }
 
 /* ---- Pílulas de filtro (padrão da família iFE: bolinha + contagem) ---- */
 .pilulas { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 14px; }

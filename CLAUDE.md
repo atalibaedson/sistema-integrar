@@ -138,7 +138,7 @@ grande), `NovoVisitante`, `PainelLider`, `Equipe/` (pasta: `index` lista + resum
 
 - O vínculo `membros_igreja` libera a leitura do bloco `estados` (cuidado pastoral, crises). **Só nasce
   quando a liderança aprova**, e quem confere é o servidor: Edge Function `acesso-membro` (`status`, `solicitar`,
-  `aprovar`, `revogar`, `rede_consultar`, `rede_definir`, `primeiro_admin`). **Nunca** crie vínculo a partir do navegador nem em função que aceite o
+  `aprovar`, `revogar`, `rede_consultar`, `rede_definir`, `mover_pedido`, `primeiro_admin`). **Nunca** crie vínculo a partir do navegador nem em função que aceite o
   usuário vindo do corpo da chamada; derive-o do token.
 - A tela também obedece ao servidor (`servidorNegaAcesso` em `regras-membros.ts`, usado no `App.tsx`): ficha guardada no aparelho
   (cache, teste antigo, aparelho emprestado) não abre o sistema se o servidor diz que a conta não tem acesso.
@@ -148,6 +148,10 @@ grande), `NovoVisitante`, `PainelLider`, `Equipe/` (pasta: `index` lista + resum
 - **Acesso de pastor a outras igrejas** (Equipe → ficha do pastor → `AcessoRede.tsx`): só quem é pastor aprovado aqui E
   no destino concede/tira (`podeDefinirRede`); substitui o SQL manual. Cadastro feito para outra igreja (metadados
   `integrar.igreja`) não pede acesso sozinho na igreja errada: a tela leva ao endereço certo (`APPS_DAS_IGREJAS` em `urlApp.ts`).
+- **Pedido na igreja errada:** em Aprovações, "É de outra igreja" (`mover_pedido`; regras `podeMoverPedido`/`retirarPedidoMovido`)
+  leva o pedido EM ANÁLISE para a igreja certa (lá chega pendente; aqui sai com lápide; a conta passa a dizer a igreja
+  certa). A tela mostra "Pedido para: <igreja>" e confirma antes de aprovar. Links de cadastro saem da igreja ESCOLHIDA
+  (`linkCadastroIntegrante`), nunca do endereço aberto.
 - **Fase C (cópias):** no login, a PRÓPRIA pessoa leva nascimento/situação civil/bairro/conexão da ficha para o cadastro
   único (`levarFichaAoCadastroUnico`; só o que lá está vazio); quando tudo chegou, a ficha ganha `cadastroUnicoEm` e
   perde a cópia. `limparCopiasDaFicha` roda no `migrar` e na mesclagem: a cópia não volta de aparelho desatualizado.

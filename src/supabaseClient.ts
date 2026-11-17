@@ -165,6 +165,11 @@ export function definirAcessoRede(authUserId: string, igrejaDestino: string, con
   return chamarAcesso('rede_definir', { authUserId, igrejaDestino, conceder })
 }
 
+/** Manda um pedido em análise daqui para a igreja certa (o servidor confere que quem chama aprova aqui). */
+export function moverPedidoNoServidor(authUserId: string, igrejaDestino: string): Promise<ResultadoServidor> {
+  return chamarAcesso('mover_pedido', { authUserId, igrejaDestino })
+}
+
 /** Enquanto a igreja não tem administrador aprovado, a própria pessoa ativa o seu acesso. */
 export async function virarPrimeiroAdminNoServidor(): Promise<ResultadoServidor> {
   const r = await chamarAcesso('primeiro_admin')

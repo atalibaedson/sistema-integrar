@@ -5,9 +5,9 @@ import { aplicarTransicao, mesesDesde } from './machine'
 import { comExclusoes, consolidadoresAtivos, estadoEhVirgem, getEstado, interacoesDe, primeiraGestaoIntegracao, setEstado, sincronizarAgora, uid } from './store'
 import { registrarAuditoria } from './auditoria'
 import { getUsuarioAtualId, usuarioAtual } from './acesso'
-import { aguardarVinculoIgreja, aprovarNoServidor, getSessaoReal, solicitarAcesso, supabase, virarPrimeiroAdminNoServidor, type ResultadoServidor } from './supabaseClient'
+import { aguardarVinculoIgreja, aprovarNoServidor, getSessaoReal, moverPedidoNoServidor, solicitarAcesso, supabase, virarPrimeiroAdminNoServidor, type ResultadoServidor } from './supabaseClient'
 import { getConfigNuvem } from './nuvem'
-import { urlDoApp } from './urlApp'
+import { APPS_DAS_IGREJAS, urlDoApp } from './urlApp'
 import { montarMetadadosCadastro } from './metadadosCadastro'
 import { guardarFotoPendente, lerFotoPendente, limparFotoPendente } from './fotoPendente'
 
@@ -697,6 +697,31 @@ export async function aprovarIntegrante(
     detalhe: ajustou ? `Funções ajustadas para: ${papeis.map((p) => rotuloPapel(p)).join(', ')}` : undefined,
   })
   return { ok: true }
+}
+
+/**
+ * Pedido feito pelo endereço da igreja errada: o servidor o leva PENDENTE para a igreja certa
+ * (a liderança de lá aprova), tira daqui e acerta a igreja da conta. Aqui, a ficha sai com
+ * lápide já agora (o servidor grava o mesmo e o registro na auditoria).
+ */
+export async function moverPedidoDeIgreja(usuarioId: string, igrejaDestino: string): Promise<{ ok: boolean; erro?: string; aviso?: string }> {
+  const alvo = getEstado().usuarios.find((u) => u.id === usuarioId)
+  if (!alvo) return { ok: false, erro: 'Pedido não encontrado.' }
+  if (!alvo.authUserId) return { ok: false, erro: 'Esse cadastro não tem login: não há pedido para mover.' }
+  let aviso: string | undefined
+  if (supabase) {
+    const r = await moverPedidoNoServidor(alvo.authUserId, igrejaDestino)
+    if (!r.ok) return { ok: false, erro: r.erro }
+    aviso = typeof r.dados?.aviso === 'string' ? r.dados.aviso : undefined
+  } else {
+    // modo local/demonstração: não há outra igreja de verdade; só registra aqui
+    registrarAuditoria('📦 Moveu pedido de acesso para outra igreja', {
+      alvoTipo: 'usuario', alvoId: usuarioId, alvoNome: alvo.nome,
+      detalhe: `Para: ${APPS_DAS_IGREJAS[igrejaDestino]?.nome ?? igrejaDestino}`,
+    })
+  }
+  if (!aviso) setEstado((s) => comExclusoes({ ...s, usuarios: s.usuarios.filter((u) => u.id !== usuarioId) }, 'usuario', [usuarioId]))
+  return { ok: true, aviso }
 }
 
 export function rejeitarIntegrante(usuarioId: string, rejeitadorId: string | undefined, motivo: string) {

@@ -6,6 +6,8 @@ import { toast } from '../../toast'
 import { IcoMais, IcoX } from '../../icones'
 import Gaveta from './Gaveta'
 import SeletorFuncoes from '../../SeletorFuncoes'
+import { igrejaAtivaId } from '../../igrejas'
+import { linkCadastroIntegrante } from '../../urlApp'
 
 // Cadastro rápido de um membro (sem login). Para a pessoa ter a própria senha,
 // ela usa o link #/cadastro-integrante e a liderança aprova.
@@ -90,7 +92,8 @@ export default function NovoMembro({ onFechar }: { onFechar: () => void }) {
 
           <p className="eq-g-nota">
             Este cadastro não cria login. Para a pessoa ter a própria senha, envie a ela o link
-            <b> #/cadastro-integrante</b> — o acesso passa pela aprovação da liderança.
+            <b> {linkCadastroIntegrante(igrejaAtivaId(), `${window.location.origin}${window.location.pathname}`)}</b> (desta
+            igreja; também em "Copiar link de cadastro", na ficha) — o acesso passa pela aprovação da liderança.
           </p>
         </div>
 

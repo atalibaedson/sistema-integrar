@@ -31,6 +31,20 @@ export const APPS_DAS_IGREJAS: Record<string, { nome: string; url: string }> = {
   'ife-sjc': { nome: 'iFE São José dos Campos', url: 'https://integracaoifesjc.ifamiliaextraordinaria.com.br' },
 }
 
+/**
+ * Link do cadastro de integrante da igreja ESCOLHIDA (não do endereço aberto): quem atende duas
+ * igrejas pelo endereço de uma, com o seletor na outra, mandava o link da igreja errada.
+ */
+export function linkCadastroIntegrante(igrejaId: string, enderecoAtual: string): string {
+  const base = APPS_DAS_IGREJAS[igrejaId]?.url ?? enderecoAtual
+  return `${base.replace(/\/+$/, '')}/#/cadastro-integrante`
+}
+
+/** Nome da igreja para mostrar (com a cidade, porque o nome pode ser igual). */
+export function nomeDaIgrejaApp(igrejaId: string, reserva = ''): string {
+  return APPS_DAS_IGREJAS[igrejaId]?.nome ?? (reserva || igrejaId)
+}
+
 /** Igreja escolhida no cadastro do Integrar (metadados `integrar.igreja`), se for OUTRA que não a aberta agora e conhecida. */
 export function igrejaDoCadastroSeOutra(metadados: unknown, igrejaAberta: string): string | null {
   const m = metadados && typeof metadados === 'object' ? (metadados as Record<string, unknown>) : {}

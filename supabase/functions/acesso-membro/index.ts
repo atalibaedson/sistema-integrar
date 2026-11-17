@@ -21,6 +21,9 @@
 //                      que QUEM PERGUNTA também é pastor aprovado.
 //   • rede_definir   — (pastor) dá ou tira o acesso de um pastor a uma dessas igrejas: cria o
 //                      vínculo e a ficha de pastor de rede lá (ou desativa a ficha e tira o vínculo).
+//   • mover_pedido   — a liderança daqui manda um pedido EM ANÁLISE para a igreja certa (a pessoa
+//                      se cadastrou pelo endereço errado): lá chega pendente, aqui sai, e a conta
+//                      passa a dizer a igreja certa. Quem aprova é a liderança de lá.
 //   • primeiro_admin — enquanto a igreja não tem nenhum administrador aprovado, a
 //                      própria pessoa com ficha pode ativar o seu acesso.
 //
@@ -31,7 +34,7 @@ import { createClient } from 'https://esm.sh/@supabase/supabase-js@2'
 import {
   acharFicha, aplicarSolicitacao, chamadorPodeAprovar, contaTemFicha, criarFichaDeRede, existeAdminAprovado,
   comRegistroDeAuditoria, contaJaTemFichaAqui, podeDefinirRede, reativarFichaDeRede,
-  fichaDePastorAprovado, fichasDuplicadas, lerSolicitacao, unirFichasDuplicadas, desativarFichaDaConta, deveTerVinculo, ligarFichaAConta, podeRevogarVinculo, podeSerPrimeiroAdmin, statusDaConta, type ContaAuth,
+  fichaDePastorAprovado, fichasDuplicadas, lerSolicitacao, metadadosComIgreja, podeMoverPedido, retirarPedidoMovido, solicitacaoDaFicha, unirFichasDuplicadas, desativarFichaDaConta, deveTerVinculo, ligarFichaAConta, podeRevogarVinculo, podeSerPrimeiroAdmin, statusDaConta, type ContaAuth,
 } from '../_shared/regras-membros.ts'
 import type { AppState } from '../_shared/types.ts'
 
@@ -343,6 +346,65 @@ async function acaoRedeDefinir(c: Chamador, igrejaId: string, corpo: Record<stri
   return resposta({ ok: true })
 }
 
+// ---- mover pedido para outra igreja ----
+
+const nomeDaIgreja = (l: Linha, id: string): string => {
+  const c = l.dados.config as { nomeIgreja?: string; cidade?: string } | undefined
+  const nome = c?.nomeIgreja?.trim() || id
+  return c?.cidade?.trim() ? `${nome} (${c.cidade.trim()})` : nome
+}
+
+async function acaoMoverPedido(c: Chamador, igrejaId: string, corpo: Record<string, unknown>) {
+  const alvo = texto(corpo.authUserId)
+  const destino = texto(corpo.igrejaDestino)
+  if (!alvo || !destino) return resposta({ error: 'Conta ou igreja não informada.' }, 400)
+  if (destino === igrejaId) return resposta({ error: 'Escolha outra igreja.' }, 400)
+  const [aqui, la] = [await lerEstado(igrejaId), await lerEstado(destino)]
+  if (!aqui || !la) return resposta({ error: 'Igreja não encontrada.' }, 404)
+  // quem move é conferido AQUI, pela ficha dele no bloco
+  const pode = podeMoverPedido(aqui.dados.usuarios, c.conta, alvo)
+  if (!pode.ok) return resposta({ error: pode.erro }, 403)
+  const ficha = pode.ficha
+  const { data: alvoAuth, error: eAlvo } = await admin.auth.admin.getUserById(alvo)
+  const conta = alvoAuth?.user
+  if (eAlvo || !conta || (conta as { is_anonymous?: boolean }).is_anonymous) return resposta({ error: 'Conta não encontrada.' }, 404)
+  const quem = acharFicha(aqui.dados.usuarios, c.conta)?.nome ?? 'Liderança'
+  const nomeAqui = nomeDaIgreja(aqui, igrejaId)
+  const nomeLa = nomeDaIgreja(la, destino)
+
+  // 1º lá (o pedido nunca fica sem igreja): chega PENDENTE, como se a pessoa tivesse pedido lá
+  let resultado = 'ja_existe'
+  const contaAlvo = { id: alvo, email: conta.email ?? undefined, emailConfirmado: !!conta.email_confirmed_at }
+  const rLa = await alterarEstado(destino, (e) => {
+    const aplicado = aplicarSolicitacao(e, contaAlvo, solicitacaoDaFicha(ficha), uid)
+    resultado = aplicado.resultado
+    if (aplicado.resultado === 'ja_existe') return null
+    return comRegistroDeAuditoria(aplicado.estado, {
+      id: uid(), data: new Date().toISOString(), usuarioNome: quem,
+      acao: '📦 Pedido de acesso veio de outra igreja',
+      detalhe: `De: ${nomeAqui} · a pessoa se cadastrou pelo endereço de lá`,
+      alvoTipo: 'usuario', alvoId: aplicado.usuarioId, alvoNome: ficha.nome,
+    })
+  })
+  if (rLa === 'ocupado') return resposta({ error: 'O sistema está ocupado. Tente de novo em instantes.' }, 409)
+  if (rLa !== 'gravou' && rLa !== 'nada') return resposta({ error: `Não foi possível mover o pedido: ${rLa}` }, 500)
+  if (resultado === 'ja_existe') {
+    return resposta({ error: `Essa pessoa já tem cadastro em ${nomeLa}. Resolva por lá; aqui, rejeite o pedido.` }, 409)
+  }
+
+  // 2º a conta passa a dizer a igreja certa (senão o próximo acesso por aqui pediria de novo)
+  const { error: eMeta } = await admin.auth.admin.updateUserById(alvo, { user_metadata: metadadosComIgreja(conta.user_metadata, destino) })
+  if (eMeta) console.error('mover_pedido: metadados não atualizados', alvo, eMeta.message)
+
+  // 3º sai daqui (com lápide) e sem vínculo
+  const rAqui = await alterarEstado(igrejaId, (e) => retirarPedidoMovido(e, ficha.id, nomeLa, quem, uid))
+  if (rAqui !== 'gravou' && rAqui !== 'nada') {
+    return resposta({ ok: true, aviso: `O pedido chegou em ${nomeLa}, mas não saiu daqui: rejeite-o nesta igreja.` })
+  }
+  await desvincular(alvo, igrejaId)
+  return resposta({ ok: true })
+}
+
 async function acaoPrimeiroAdmin(c: Chamador, igrejaId: string) {
   const linha = await lerEstado(igrejaId)
   if (!linha) return resposta({ error: 'Igreja não encontrada.' }, 404)
@@ -381,6 +443,7 @@ Deno.serve(async (req) => {
       case 'revogar': return await acaoRevogar(chamador, igrejaId, corpo)
       case 'rede_consultar': return await acaoRedeConsultar(chamador, igrejaId, corpo)
       case 'rede_definir': return await acaoRedeDefinir(chamador, igrejaId, corpo)
+      case 'mover_pedido': return await acaoMoverPedido(chamador, igrejaId, corpo)
       case 'primeiro_admin': return await acaoPrimeiroAdmin(chamador, igrejaId)
       default: return resposta({ error: 'Ação desconhecida.' }, 400)
     }

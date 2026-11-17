@@ -555,3 +555,61 @@ export function reativarFichaDeRede(estado: AppState, authUserId: string): AppSt
 export function comRegistroDeAuditoria(estado: AppState, registro: RegistroAuditoria): AppState {
   return { ...estado, auditoria: [registro, ...(estado.auditoria ?? [])].slice(0, LIMITE_AUDITORIA) }
 }
+
+// ---- Pedido feito na igreja errada: a liderança MOVE para a igreja certa ----
+//
+// A pessoa se cadastrou pelo endereço de uma igreja, mas é de outra. Em vez de rejeitar e
+// pedir que ela refaça tudo, quem aprova aqui move o pedido: lá ele chega PENDENTE (a
+// liderança de lá aprova), aqui sai com lápide (a mesclagem não o traz de volta) e a conta
+// passa a dizer a igreja certa (senão o próximo acesso pediria aqui de novo).
+
+/** Quem chama pode mover o pedido desta conta? Só pedido ainda em análise; quem move aprova aqui. */
+export function podeMoverPedido(
+  usuarios: Usuario[], chamador: ContaAuth, alvoAuthUserId: string,
+): { ok: true; ficha: Usuario } | { ok: false; erro: string } {
+  if (!chamadorPodeAprovar(usuarios, chamador)) return { ok: false, erro: 'Só Pastores e a Gestão Integração aprovados podem mover pedidos.' }
+  if (alvoAuthUserId === chamador.id) return { ok: false, erro: 'Você não pode mover o seu próprio pedido.' }
+  const ficha = usuarios.find((u) => u.authUserId === alvoAuthUserId)
+  if (!ficha) return { ok: false, erro: 'Essa conta não tem pedido nesta igreja.' }
+  if (ficha.statusAcesso !== 'pendente_aprovacao') return { ok: false, erro: 'Só dá para mover um pedido que ainda aguarda aprovação.' }
+  return { ok: true, ficha }
+}
+
+/** O pedido daqui vira o pedido de lá — sem a conexão, porque as conexões são de cada igreja. */
+export function solicitacaoDaFicha(f: Usuario, agora: Date = new Date()): Solicitacao {
+  return {
+    nome: f.nome,
+    whatsapp: f.whatsapp,
+    dataNascimento: f.dataNascimento,
+    situacaoCivil: f.situacaoCivil,
+    papeis: f.papeis, // a liderança de lá confere antes de aprovar
+    loginPreferido: f.loginPreferido === 'whatsapp' ? 'whatsapp' : 'email',
+    fotoUrl: f.fotoUrl,
+    consentimentoLgpdEm: agora.toISOString(),
+  }
+}
+
+/** Tira a ficha do pedido daqui (com lápide) e registra para onde ele foi. */
+export function retirarPedidoMovido(
+  estado: AppState, fichaId: string, destinoNome: string, quemMoveu: string,
+  gerarId: () => string, agora: Date = new Date(),
+): AppState {
+  const ficha = (estado.usuarios ?? []).find((u) => u.id === fichaId)
+  if (!ficha) return estado
+  const iso = agora.toISOString()
+  return comRegistroDeAuditoria({
+    ...estado,
+    usuarios: (estado.usuarios ?? []).filter((u) => u.id !== fichaId),
+    excluidos: [...(estado.excluidos ?? []), { tipo: 'usuario', id: fichaId, em: iso }],
+  }, {
+    id: gerarId(), data: iso, usuarioNome: quemMoveu,
+    acao: '📦 Moveu pedido de acesso para outra igreja',
+    detalhe: `Para: ${destinoNome} · a liderança de lá aprova`,
+    alvoTipo: 'usuario', alvoId: fichaId, alvoNome: ficha.nome,
+  })
+}
+
+/** Metadados da conta com a igreja do cadastro trocada (o resto fica como está). */
+export function metadadosComIgreja(meta: unknown, igrejaId: string): { integrar: Record<string, unknown> } {
+  return { integrar: { ...obj(obj(meta).integrar), igreja: igrejaId } }
+}

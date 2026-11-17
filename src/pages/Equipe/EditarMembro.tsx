@@ -9,6 +9,8 @@ import { toast } from '../../toast'
 import { confirmar } from '../../confirmar'
 import { aprovarNoServidor, revogarNoServidor, supabase } from '../../supabaseClient'
 import { getConfigNuvem } from '../../nuvem'
+import { igrejaAtivaId } from '../../igrejas'
+import { linkCadastroIntegrante } from '../../urlApp'
 import { IcoCheck, IcoCopiar, IcoEmail, IcoLixeira, IcoWhats, IcoX } from '../../icones'
 import Avatar from '../../Avatar'
 import Gaveta from './Gaveta'
@@ -200,7 +202,8 @@ export default function EditarMembro({ u, onFechar }: { u: Usuario; onFechar: ()
   }
 
   async function copiarLinkCadastro() {
-    const link = `${window.location.origin}${window.location.pathname}#/cadastro-integrante`
+    // o link da igreja ESCOLHIDA, não o do endereço aberto (pastor de rede com o seletor trocado)
+    const link = linkCadastroIntegrante(igrejaAtivaId(), `${window.location.origin}${window.location.pathname}`)
     try {
       await navigator.clipboard.writeText(link)
       toast('Link copiado — envie à pessoa')

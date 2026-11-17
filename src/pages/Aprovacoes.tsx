@@ -2,14 +2,16 @@ import { useState } from 'react'
 import { toast } from '../toast'
 import { useAppState, usuarioPorId } from '../store'
 import { useUsuarioAtualId, usuarioAtual } from '../acesso'
-import { aprovarIntegrante, rejeitarIntegrante } from '../actions'
+import { aprovarIntegrante, moverPedidoDeIgreja, rejeitarIntegrante } from '../actions'
 import { PAPEL_COR, PAPEL_LABEL, rotuloPapel, SITUACAO_CIVIL_LABEL, STATUS_ACESSO_LABEL, type Papel, type Usuario } from '../types'
-import { IcoCheck, IcoEmail, IcoMapa, IcoWhats } from '../icones'
+import { IcoCasa, IcoCheck, IcoEmail, IcoMapa, IcoWhats } from '../icones'
 import Avatar from '../Avatar'
 import { useCadastroUnico } from '../cadastroUnico'
 import { descreverConexao, ESTADO_CIVIL_CU_LABEL, idadeEmAnos } from '../regras-cadastro-unico'
 import { igrejaAtivaId } from '../igrejas'
 import { useSessaoReal } from '../acesso'
+import { confirmar } from '../confirmar'
+import { APPS_DAS_IGREJAS, nomeDaIgrejaApp } from '../urlApp'
 
 function idade(dataNascimento?: string): string {
   const anos = idadeEmAnos(dataNascimento)
@@ -27,12 +29,40 @@ export default function Aprovacoes() {
   // Funções ajustadas pela liderança, por usuário (partem do que a pessoa pediu)
   const [papeisEdit, setPapeisEdit] = useState<Record<string, Papel[]>>({})
   const papeisDe = (u: Usuario): Papel[] => papeisEdit[u.id] ?? u.papeis
+  // De que igreja são estes pedidos — quem atende duas igrejas precisa ver antes de aprovar
+  const igrejaId = igrejaAtivaId()
+  const nomeIgreja = nomeDaIgrejaApp(igrejaId, s.config.nomeIgreja)
+  const outrasIgrejas = Object.entries(APPS_DAS_IGREJAS).filter(([id]) => id !== igrejaId)
+  const [escolhendoIgreja, setEscolhendoIgreja] = useState('') // id do pedido com a lista de igrejas aberta
+  const [movendo, setMovendo] = useState('')
+
   async function aprovar(u: Usuario) {
+    const ok = await confirmar({
+      titulo: 'Aprovar acesso',
+      mensagem: `Liberar o acesso de ${u.nome} à ${nomeIgreja}? Se a pessoa é de outra igreja, use "É de outra igreja".`,
+      confirmar: `Aprovar na ${nomeIgreja}`,
+    })
+    if (!ok) return
     setAprovando(u.id)
     const r = await aprovarIntegrante(u.id, eu?.id, papeisDe(u))
     setAprovando('')
     if (!r.ok) toast(r.erro ?? 'Não foi possível liberar o acesso. Tente de novo.', 'erro')
     else toast(`Acesso de ${u.nome} liberado`)
+  }
+  async function mover(u: Usuario, destino: string) {
+    const nomeDestino = nomeDaIgrejaApp(destino)
+    const ok = await confirmar({
+      titulo: 'Mover pedido',
+      mensagem: `O pedido de ${u.nome} sai da ${nomeIgreja} e vai para a ${nomeDestino}, onde a liderança de lá aprova. A pessoa não precisa refazer o cadastro.`,
+      confirmar: `Mover para a ${nomeDestino}`,
+    })
+    if (!ok) return
+    setMovendo(u.id)
+    const r = await moverPedidoDeIgreja(u.id, destino)
+    setMovendo('')
+    if (!r.ok) { toast(r.erro ?? 'Não foi possível mover o pedido. Tente de novo.', 'erro'); return }
+    setEscolhendoIgreja('')
+    toast(r.aviso ?? `Pedido de ${u.nome} enviado para a ${nomeDestino}`, r.aviso ? 'info' : undefined)
   }
   function alternarPapel(u: Usuario, p: Papel) {
     const atual = papeisDe(u)
@@ -61,6 +91,7 @@ export default function Aprovacoes() {
         <Avatar nome={u.nome} tom={PAPEL_COR[u.papeis[0]]} foto={u.fotoUrl} />
         <div className="aprov-corpo">
           <div className="pessoa-nome">{u.nome}<span className="aprov-idade">{idade(p?.dataNascimento ?? u.dataNascimento)}</span></div>
+          {acoes && <div className="aprov-para"><IcoCasa size={12} /> Pedido para: <b>{nomeIgreja}</b></div>}
           {acoes ? (
             <div className="aprov-funcoes">
               <span>Funções (confirme ou ajuste antes de liberar):</span>
@@ -125,6 +156,19 @@ export default function Aprovacoes() {
             ) : (
               <button className="btn btn-sec" onClick={() => { setRejeitando(u.id); setMotivo('') }}>Rejeitar…</button>
             )}
+            {u.authUserId && outrasIgrejas.length > 0 && (escolhendoIgreja === u.id ? (
+              <div className="aprov-mover">
+                <span>A pessoa é de qual igreja?</span>
+                {outrasIgrejas.map(([id, a]) => (
+                  <button key={id} className="btn btn-sec btn-mini" disabled={movendo === u.id} onClick={() => void mover(u, id)}>
+                    {movendo === u.id ? 'Movendo…' : `Mover para ${a.nome}`}
+                  </button>
+                ))}
+                <button className="aprov-link" onClick={() => setEscolhendoIgreja('')}>Cancelar</button>
+              </div>
+            ) : (
+              <button className="aprov-link" onClick={() => setEscolhendoIgreja(u.id)}>É de outra igreja…</button>
+            ))}
           </div>
         )}
       </div>
@@ -137,6 +181,10 @@ export default function Aprovacoes() {
       <p className="subtitulo">
         Novos integrantes que criaram conta e aguardam liberação. Somente Pastores e Gestão
         Ministerial ou Gestão Integração podem aprovar.
+      </p>
+      <p className="ac-igreja aprov-igreja">
+        <IcoCasa size={14} /> Pedidos para a <b>{nomeIgreja}</b>
+        {outrasIgrejas.length > 0 && <span> · pedido de quem é de outra igreja? Use "É de outra igreja" no cartão — não rejeite.</span>}
       </p>
 
       <div className="painel-secao-cab"><h2>Aguardando aprovação <span className="painel-contagem">{pendentes.length}</span></h2></div>

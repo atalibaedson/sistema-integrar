@@ -325,3 +325,53 @@ describe('acesso de pastor a outras igrejas', () => {
     expect(reativarFichaDeRede(estado([usuario('x', { authUserId: 'AL', ativo: false })]), 'AL')).toBeNull()
   })
 })
+
+// ---- Pedido feito pelo endereço da igreja errada ----
+import { metadadosComIgreja, podeMoverPedido, retirarPedidoMovido, solicitacaoDaFicha } from '../regras-membros'
+import { linkCadastroIntegrante } from '../urlApp'
+
+describe('mover pedido para a igreja certa', () => {
+  const lider = { id: 'l1', nome: 'Líder', whatsapp: '', papeis: ['pastor'], ativo: true, authUserId: 'conta-lider', statusAcesso: 'aprovado' } as Usuario
+  const pedido = {
+    id: 'u-conta-a', nome: 'Pessoa A', whatsapp: '(12) 99999-0000', papeis: ['consolidador'], ativo: true,
+    authUserId: 'conta-a', statusAcesso: 'pendente_aprovacao', conexaoParticipaId: 'cx-daqui', loginPreferido: 'email',
+  } as Usuario
+  const quem: ContaAuth = { id: 'conta-lider', emailConfirmado: true }
+
+  it('só quem aprova aqui move, e só pedido em análise', () => {
+    expect(podeMoverPedido([lider, pedido], quem, 'conta-a').ok).toBe(true)
+    expect(podeMoverPedido([lider, pedido], { id: 'conta-a', emailConfirmado: true }, 'conta-a').ok).toBe(false)
+    expect(podeMoverPedido([lider, { ...pedido, statusAcesso: 'aprovado' }], quem, 'conta-a').ok).toBe(false)
+    expect(podeMoverPedido([lider], quem, 'conta-a').ok).toBe(false)
+    expect(podeMoverPedido([{ ...lider, statusAcesso: 'pendente_aprovacao' }, pedido], quem, 'conta-a').ok).toBe(false)
+  })
+
+  it('o pedido de lá não leva a conexão daqui', () => {
+    const sol = solicitacaoDaFicha(pedido, new Date('2026-11-17T12:00:00Z'))
+    expect(sol.conexaoParticipaId).toBeUndefined()
+    expect(sol.papeis).toEqual(['consolidador'])
+    expect(sol.nome).toBe('Pessoa A')
+  })
+
+  it('a ficha sai daqui com lápide e registro', () => {
+    const e = { usuarios: [lider, pedido], excluidos: [], auditoria: [] } as unknown as AppState
+    const novo = retirarPedidoMovido(e, 'u-conta-a', 'iFE São José dos Campos', 'Líder', () => 'r1', new Date('2026-11-17T12:00:00Z'))
+    expect(novo.usuarios.map((u) => u.id)).toEqual(['l1'])
+    expect(novo.excluidos).toEqual([{ tipo: 'usuario', id: 'u-conta-a', em: '2026-11-17T12:00:00.000Z' }])
+    expect(novo.auditoria[0].detalhe).toContain('iFE São José dos Campos')
+    expect(retirarPedidoMovido(e, 'nao-existe', 'X', 'Líder', () => 'r2')).toBe(e)
+  })
+
+  it('a conta passa a dizer a igreja certa, sem perder o resto', () => {
+    const meta = { origem: 'integrar', nome: 'A', integrar: { igreja: 'minha-igreja', funcoes: ['consolidador'] } }
+    expect(metadadosComIgreja(meta, 'ife-sjc')).toEqual({ integrar: { igreja: 'ife-sjc', funcoes: ['consolidador'] } })
+    expect(metadadosComIgreja(null, 'ife-sjc')).toEqual({ integrar: { igreja: 'ife-sjc' } })
+  })
+
+  it('o link de cadastro é o da igreja escolhida, não o do endereço aberto', () => {
+    const resende = 'https://integracaoife.ifamiliaextraordinaria.com.br/'
+    expect(linkCadastroIntegrante('ife-sjc', resende)).toBe('https://integracaoifesjc.ifamiliaextraordinaria.com.br/#/cadastro-integrante')
+    expect(linkCadastroIntegrante('minha-igreja', 'x')).toBe('https://integracaoife.ifamiliaextraordinaria.com.br/#/cadastro-integrante')
+    expect(linkCadastroIntegrante('', 'http://localhost:5185/')).toBe('http://localhost:5185/#/cadastro-integrante')
+  })
+})
