@@ -33,7 +33,7 @@ const AVISO_CURTO: Partial<Record<TipoAlerta, string>> = {
   lider_sem_contato: 'O líder ainda não falou com a pessoa',
   lider_nao_assumiu: 'Visitou: o líder confirma que assumiu',
   resposta_recebida: 'Respondeu: veja a resposta',
-  quase_em_espera: 'Perto de ir para "Pausado": um último contato',
+  quase_em_espera: 'Perto de pausar: um último contato',
   cuidado: 'Cuidado: acione a liderança e registre',
   voltou: 'Voltou à igreja: a melhor hora para um contato',
   oracao: 'Pedido de oração',

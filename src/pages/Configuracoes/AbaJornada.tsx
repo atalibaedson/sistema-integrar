@@ -6,6 +6,7 @@ import { toast } from '../../toast'
 import { confirmar } from '../../confirmar'
 import { IcoLampada, IcoMais, IcoMapa, IcoRelogio, IcoUsuarios, IcoX } from '../../icones'
 import { salvarConfig, useRascunho } from './comum'
+import { FASES_DO_CAMINHO, FASES_FORA, type Fase } from '../../fases'
 
 /* ---------------- Aba: Jornada (nomes das etapas + datas marcadas) ---------- */
 
@@ -18,6 +19,7 @@ const STATUS_DE_PAUSA: Status[] = ['em_espera', 'recusou', 'encerrado']
 export default function AbaJornada() {
   const cfg = useAppState().config
   const nomes = useRascunho({
+    rotulosFase: cfg.rotulosFase ?? {},
     rotulosStatus: cfg.rotulosStatus ?? {},
     rotulosPapel: cfg.rotulosPapel ?? {},
   })
@@ -26,6 +28,9 @@ export default function AbaJornada() {
     frequenciaMinimaConexao: cfg.frequenciaMinimaConexao,
   })
 
+  function renomearFase(f: Fase, nome: string) {
+    nomes.set({ rotulosFase: { ...nomes.d.rotulosFase, [f]: nome } })
+  }
   function renomearStatus(st: Status, nome: string) {
     nomes.set({ rotulosStatus: { ...nomes.d.rotulosStatus, [st]: nome } })
   }
@@ -34,6 +39,7 @@ export default function AbaJornada() {
   }
 
   const algumRenomeado =
+    Object.values(nomes.d.rotulosFase).some((x) => x?.trim()) ||
     Object.values(nomes.d.rotulosStatus).some((x) => x?.trim()) ||
     Object.values(nomes.d.rotulosPapel).some((x) => x?.trim())
 
@@ -54,7 +60,7 @@ export default function AbaJornada() {
               className="btn btn-sec btn-mini"
               onClick={async () => {
                 if (!(await confirmar({ mensagem: 'Voltar todos os nomes para o padrão do sistema?', confirmar: 'Restaurar padrão' }))) return
-                nomes.set({ rotulosStatus: {}, rotulosPapel: {} })
+                nomes.set({ rotulosFase: {}, rotulosStatus: {}, rotulosPapel: {} })
               }}
             >
               Restaurar padrão
@@ -62,14 +68,26 @@ export default function AbaJornada() {
           )}
         </div>
         <p className="descricao-secao">
-          Cada igreja fala do seu jeito. As listas, o Painel e a ficha agrupam o caminho em 5 fases
-          (Chegou, Primeira semana, Com o líder, Caminhando, Membro); os nomes abaixo são os passos
-          exatos, que aparecem nos relatórios, no histórico da ficha e na correção de status. Deixe em
-          branco para usar o padrão (mostrado em cinza dentro do campo).
+          Cada igreja fala do seu jeito. Troque aqui e, ao salvar, o nome muda no sistema inteiro.
+          Deixe em branco para usar o padrão (mostrado em cinza dentro do campo).
         </p>
 
         <div className="ac-secao" style={{ paddingTop: 0, borderTop: 'none' }}>
-          <div className="ac-secao-titulo"><IcoMapa size={18} /> O caminho do visitante</div>
+          <div className="ac-secao-titulo"><IcoMapa size={18} /> As fases da jornada</div>
+          <p className="campo-ajuda" style={{ marginTop: -4 }}>
+            O que todo mundo vê: no Painel, na lista de Visitantes, no quadro da Jornada, na ficha e nos relatórios.
+          </p>
+          <div className="ac-grupo">
+            {[...FASES_DO_CAMINHO, ...FASES_FORA].map((f) =>
+              linhaNome(`fase-${f.id}`, f.nomePadrao, nomes.d.rotulosFase[f.id] ?? '', (v) => renomearFase(f.id, v)))}
+          </div>
+        </div>
+
+        <div className="ac-secao">
+          <div className="ac-secao-titulo"><IcoMapa size={18} /> Os passos exatos do caminho</div>
+          <p className="campo-ajuda" style={{ marginTop: -4 }}>
+            O detalhe de cada fase. Aparecem no histórico da ficha, na correção de status e no funil dos relatórios.
+          </p>
           <div className="ac-grupo">
             {STATUS_DA_JORNADA.map((st) =>
               linhaNome(st, rotuloStatusPadrao(st), nomes.d.rotulosStatus[st] ?? '', (v) => renomearStatus(st, v)))}

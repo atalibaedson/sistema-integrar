@@ -17,22 +17,38 @@ export type Fase = 'chegou' | 'primeira_semana' | 'com_lider' | 'caminhando' | '
 
 export interface DefFase {
   id: Fase
-  nome: string
+  readonly nome: string // o nome desta igreja (Configurações → Jornada) ou o padrão
+  nomePadrao: string
   cor: string
   statuses: Status[]
   fora?: boolean // fora do caminho (pausado, não quer contato, encerrado)
 }
 
+// Nomes personalizados pela igreja (Configurações → Jornada). Ficam em módulo, como os
+// rótulos de types.ts (aplicarRotulos): App.tsx os mantém em dia a cada render.
+let nomesFaseAtuais: Partial<Record<string, string>> = {}
+export function aplicarNomesFases(rotulos?: Partial<Record<string, string>>): void {
+  nomesFaseAtuais = rotulos ?? {}
+}
+
+const fase = (d: Omit<DefFase, 'nome'>): DefFase => ({
+  ...d,
+  get nome() { return nomesFaseAtuais[d.id]?.trim() || d.nomePadrao },
+})
+
 export const FASES: DefFase[] = [
-  { id: 'chegou', nome: 'Chegou', cor: STATUS_COR.novo, statuses: ['novo'] },
-  { id: 'primeira_semana', nome: 'Primeira semana', cor: STATUS_COR.em_contato, statuses: ['em_contato', 'aguardando_resposta'] },
-  { id: 'com_lider', nome: 'Com o líder', cor: STATUS_COR.encaminhado_lider, statuses: ['encaminhado_lider', 'visitou', 'transferido'] },
-  { id: 'caminhando', nome: 'Caminhando', cor: STATUS_COR.batismo, statuses: ['batismo'] },
-  { id: 'membro', nome: 'Membro', cor: STATUS_COR.integrado, statuses: ['integrado'] },
-  { id: 'pausado', nome: 'Pausado', cor: STATUS_COR.em_espera, statuses: ['em_espera'], fora: true },
-  { id: 'nao_quer', nome: 'Não quer contato', cor: STATUS_COR.recusou, statuses: ['recusou'], fora: true },
-  { id: 'encerrado', nome: 'Encerrado', cor: STATUS_COR.encerrado, statuses: ['encerrado'], fora: true },
+  fase({ id: 'chegou', nomePadrao: 'Chegou', cor: STATUS_COR.novo, statuses: ['novo'] }),
+  fase({ id: 'primeira_semana', nomePadrao: 'Primeira semana', cor: STATUS_COR.em_contato, statuses: ['em_contato', 'aguardando_resposta'] }),
+  fase({ id: 'com_lider', nomePadrao: 'Com o líder', cor: STATUS_COR.encaminhado_lider, statuses: ['encaminhado_lider', 'visitou', 'transferido'] }),
+  fase({ id: 'caminhando', nomePadrao: 'Caminhando', cor: STATUS_COR.batismo, statuses: ['batismo'] }),
+  fase({ id: 'membro', nomePadrao: 'Membro', cor: STATUS_COR.integrado, statuses: ['integrado'] }),
+  fase({ id: 'pausado', nomePadrao: 'Pausado', cor: STATUS_COR.em_espera, statuses: ['em_espera'], fora: true }),
+  fase({ id: 'nao_quer', nomePadrao: 'Não quer contato', cor: STATUS_COR.recusou, statuses: ['recusou'], fora: true }),
+  fase({ id: 'encerrado', nomePadrao: 'Encerrado', cor: STATUS_COR.encerrado, statuses: ['encerrado'], fora: true }),
 ]
+
+/** Atalho para textos: o nome da fase do jeito desta igreja. */
+export const nomeFase = (id: Fase): string => defFase(id).nome
 
 export const FASES_DO_CAMINHO = FASES.filter((f) => !f.fora)
 export const FASES_FORA = FASES.filter((f) => f.fora)

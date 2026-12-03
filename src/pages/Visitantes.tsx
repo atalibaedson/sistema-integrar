@@ -15,7 +15,8 @@ import { useUsuarioAtualId, usuarioAtual, visitantesVisiveis } from '../acesso'
 const DIAS_SEM_CONTATO_ALERTA = 7
 const GRUPOS: { id: string; rotulo: string; cor?: string; fases?: Fase[]; soCuidado?: boolean; soSemContato?: boolean }[] = [
   { id: 'todos', rotulo: 'Todos' },
-  ...FASES_DO_CAMINHO.map((f) => ({ id: f.id, rotulo: f.nome, cor: f.cor, fases: [f.id] })),
+  // getter: o nome da fase pode ser trocado pela igreja depois que este módulo carregou
+  ...FASES_DO_CAMINHO.map((f) => ({ id: f.id, get rotulo() { return f.nome }, cor: f.cor, fases: [f.id] })),
   { id: 'fora', rotulo: 'Fora do caminho', cor: FASES_FORA[0].cor, fases: FASES_FORA.map((f) => f.id) },
   { id: 'sem_atualizacao', rotulo: `Sem contato ${DIAS_SEM_CONTATO_ALERTA}+ dias`, cor: 'var(--warn)', soSemContato: true },
   { id: 'cuidado', rotulo: 'Cuidado', cor: 'var(--danger)', soCuidado: true },

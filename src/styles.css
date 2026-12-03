@@ -1472,6 +1472,8 @@ details summary:hover { color: var(--acento-texto); }
 .painel-prazo-warn { color: var(--warn); }
 .painel-prazo-neutro { color: var(--text-2); }
 .lider-prazo { display: block; font-size: 12px; margin-top: 2px; }
+/* Funil dos relatórios: o marco dentro da fase ("Com o líder · visitaram o grupo") */
+.rel-funil-marco { font-weight: 500; color: var(--text-2); }
 .painel-seta { color: var(--text-3); display: grid; place-items: center; }
 .painel-status { flex-shrink: 0; }
 .painel-whats { flex-shrink: 0; text-decoration: none; }

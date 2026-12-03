@@ -2,6 +2,7 @@
 // Funções puras sobre o AppState — sem efeitos colaterais, fáceis de testar e
 // reaproveitadas tanto na área de Relatórios quanto no Painel.
 import type { AppState, GrauAbertura, Interacao, Status, Usuario, Visitante } from './types'
+import { defFase, faseDe, FASES, type Fase } from './fases'
 
 // ---- Período ----
 
@@ -63,6 +64,8 @@ export function dataDoStatus(v: Visitante, status: Status): string | undefined {
 export interface EtapaFunil {
   chave: string
   rotulo: string
+  fase: Fase // a fase da jornada a que o marco pertence (o nome e a cor saem dela)
+  marco?: string // o marco dentro da fase ("visitaram o grupo"); sem marco = a própria fase
   statuses: Status[]
   cor: string
   total: number
@@ -70,17 +73,27 @@ export interface EtapaFunil {
   taxaDaAnterior: number // % de conversão vindo da etapa anterior
 }
 
-const DEF_FUNIL: { chave: string; rotulo: string; statuses: Status[]; cor: string }[] = [
-  { chave: 'cadastrados', rotulo: 'Cadastrados', statuses: ['novo', 'em_contato', 'aguardando_resposta', 'em_espera', 'encaminhado_lider', 'visitou', 'transferido', 'batismo', 'integrado', 'recusou'], cor: '#6366f1' },
-  { chave: 'contato', rotulo: 'Fizeram 1º contato', statuses: ['em_contato', 'aguardando_resposta', 'em_espera', 'encaminhado_lider', 'visitou', 'transferido', 'batismo', 'integrado'], cor: '#0ea5e9' },
-  { chave: 'encaminhado', rotulo: 'Encaminhados ao líder', statuses: ['encaminhado_lider', 'visitou', 'transferido', 'batismo', 'integrado'], cor: '#8b5cf6' },
-  { chave: 'visitou', rotulo: 'Visitaram a Conexão', statuses: ['visitou', 'transferido', 'batismo', 'integrado'], cor: '#14b8a6' },
-  { chave: 'transferido', rotulo: 'Líder assumiu', statuses: ['transferido', 'batismo', 'integrado'], cor: '#10b981' },
-  // O batismo NÃO entra no funil: é etapa opcional (só de quem não é batizado),
+// O funil segue as FASES da jornada (fases.ts); a fase "Com o líder" mostra os seus 3 marcos.
+const DEF_FUNIL: Omit<EtapaFunil, 'cor' | 'total' | 'taxaDoTopo' | 'taxaDaAnterior'>[] = [
+  { chave: 'cadastrados', rotulo: 'Cadastrados', fase: 'chegou', statuses: ['novo', 'em_contato', 'aguardando_resposta', 'em_espera', 'encaminhado_lider', 'visitou', 'transferido', 'batismo', 'integrado', 'recusou'] },
+  { chave: 'contato', rotulo: 'Fizeram 1º contato', fase: 'primeira_semana', marco: '1º contato feito', statuses: ['em_contato', 'aguardando_resposta', 'em_espera', 'encaminhado_lider', 'visitou', 'transferido', 'batismo', 'integrado'] },
+  { chave: 'encaminhado', rotulo: 'Encaminhados ao líder', fase: 'com_lider', marco: 'encaminhados', statuses: ['encaminhado_lider', 'visitou', 'transferido', 'batismo', 'integrado'] },
+  { chave: 'visitou', rotulo: 'Visitaram a Conexão', fase: 'com_lider', marco: 'visitaram o grupo', statuses: ['visitou', 'transferido', 'batismo', 'integrado'] },
+  { chave: 'transferido', rotulo: 'Líder assumiu', fase: 'com_lider', marco: 'o líder assumiu', statuses: ['transferido', 'batismo', 'integrado'] },
+  // O batismo ("Caminhando") NÃO entra no funil: é fase opcional (só de quem não é batizado),
   // então contá-lo aqui faria a taxa de conversão mentir para quem já chegou
   // batizado. Ele tem bloco próprio — ver `resumoBatismo`.
-  { chave: 'integrado', rotulo: 'Viraram membros', statuses: ['integrado'], cor: '#22c55e' },
+  { chave: 'integrado', rotulo: 'Viraram membros', fase: 'membro', statuses: ['integrado'] },
 ]
+
+/** Quantas pessoas há AGORA em cada fase (do caminho e fora dele), na ordem de FASES. */
+export function porFaseAtual(vs: Visitante[]): { fase: Fase; total: number; pct: number }[] {
+  const total = vs.length || 1
+  return FASES.map((f) => {
+    const n = vs.filter((v) => faseDe(v) === f.id).length
+    return { fase: f.id, total: n, pct: Math.round((n / total) * 100) }
+  })
+}
 
 // ---- Batismo: quantos batizamos AQUI × quantos já chegaram batizados ----
 // Duas coisas que o campo antigo (batismo+membresia numa data só) não separava.
@@ -108,6 +121,7 @@ export function funil(vs: Visitante[]): EtapaFunil[] {
     const total = vs.filter((v) => jaAlcancou(v, e.statuses)).length
     const etapa: EtapaFunil = {
       ...e,
+      cor: defFase(e.fase).cor,
       total,
       taxaDoTopo: Math.round((total / topo) * 100),
       taxaDaAnterior: i === 0 ? 100 : anterior ? Math.round((total / anterior) * 100) : 0,

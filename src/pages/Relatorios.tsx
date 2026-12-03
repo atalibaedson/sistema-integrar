@@ -6,8 +6,9 @@ import { SeletorData } from '../campos'
 import { IcoDownload, IcoImpressora } from '../icones'
 import {
   atividadePorDia, desempenhoConexoes, desempenhoEquipe, diaLocal, distribuicao, engajamento,
-  funil, hojeLocal, interacoesDoPeriodo, resumoBatismo, velocidade, visitantesDoPeriodo, type Fatia, type Periodo,
+  funil, hojeLocal, interacoesDoPeriodo, porFaseAtual, resumoBatismo, velocidade, visitantesDoPeriodo, type Fatia, type Periodo,
 } from '../relatorios'
+import { defFase, faseDe, FASES_FORA } from '../fases'
 
 // Área de relatórios de gestão — restrita a Gestão Integração e Pastores
 // (bloqueio central em acesso.ts / App.tsx). Vários "ângulos" de análise num só
@@ -95,12 +96,12 @@ export default function Relatorios() {
     : 'todo o período'
 
   function exportarCSV() {
-    const linhas: string[][] = [['Nome', 'Status', 'Origem', 'Como conheceu', 'Conexão', 'Responsável', 'Cadastro']]
+    const linhas: string[][] = [['Nome', 'Fase', 'Passo exato', 'Origem', 'Como conheceu', 'Conexão', 'Responsável', 'Cadastro']]
     const nome = (id?: string) => s.usuarios.find((u) => u.id === id)?.nome ?? ''
     const conexao = (id?: string) => s.conexoes.find((c) => c.id === id)?.nome ?? ''
     for (const v of vs) {
       linhas.push([
-        v.nome, rotuloStatus(v.status), ORIGEM_LABEL[v.origem], v.comoConheceu ?? '',
+        v.nome, defFase(faseDe(v)).nome, rotuloStatus(v.status), ORIGEM_LABEL[v.origem], v.comoConheceu ?? '',
         conexao(v.conexaoId), nome(v.responsavelId), diaLocal(v.dataCadastro),
       ])
     }
@@ -222,16 +223,19 @@ function AbaVisao({ vs, is }: { vs: import('../types').Visitante[]; is: import('
       <Batismos vs={vs} />
 
       <div className="card">
-        <h3>Funil de conversão</h3>
+        <h3>Funil da jornada</h3>
+        <p className="descricao-secao">Quantos chegaram a cada fase (e aos marcos da fase {defFase('com_lider').nome}), mesmo que depois tenham saído do caminho.</p>
         <div className="rel-funil">
           {etapas.map((e, i) => (
             <div className="rel-funil-linha" key={e.chave}>
-              <div className="rel-funil-rotulo">{e.rotulo}</div>
+              <div className="rel-funil-rotulo">
+                {e.marco && etapas[i - 1]?.fase === e.fase ? <span className="rel-funil-marco">· {e.marco}</span> : <>{defFase(e.fase).nome}{e.marco && <span className="rel-funil-marco"> · {e.marco}</span>}</>}
+              </div>
               <div className="rel-funil-barra-area">
                 <div className="rel-funil-barra" style={{ width: `${Math.max(e.taxaDoTopo, 3)}%`, background: e.cor }}>
                   <b>{e.total}</b>
                 </div>
-                <span className="rel-funil-tag">{e.taxaDoTopo}% do topo{i > 0 && <> · <b>{e.taxaDaAnterior}%</b> da etapa anterior</>}</span>
+                <span className="rel-funil-tag">{e.taxaDoTopo}% do topo{i > 0 && <> · <b>{e.taxaDaAnterior}%</b> da linha anterior</>}</span>
               </div>
             </div>
           ))}
@@ -364,11 +368,13 @@ function AbaPerfil({ vs }: { vs: import('../types').Visitante[] }) {
 }
 
 function AbaRetencao({ vs }: { vs: import('../types').Visitante[] }) {
-  const conta = (st: Status) => vs.filter((v) => v.status === st).length
-  const emEspera = conta('em_espera')
-  const recusou = conta('recusou')
-  const encerrado = conta('encerrado')
-  const perdidos = emEspera + recusou + encerrado
+  const fases = porFaseAtual(vs)
+  const n = (id: string) => fases.find((f) => f.fase === id)?.total ?? 0
+  const fora = FASES_FORA.reduce((t, f) => t + n(f.id), 0)
+  const porFase: Fatia[] = fases.filter((f) => f.total > 0).map((f) => ({
+    rotulo: defFase(f.fase).nome, valor: f.total, pct: f.pct, cor: defFase(f.fase).cor,
+  }))
+  // O detalhe: o passo exato (os nomes que a igreja deu aos passos, em Configurações → Jornada)
   const porStatus = distribuicao(vs, (v) => rotuloStatus(v.status)).map((f) => ({
     ...f,
     cor: estiloStatus((Object.keys(STATUS_LABEL) as Status[]).find((k) => rotuloStatus(k) === f.rotulo) ?? 'novo').color,
@@ -376,14 +382,15 @@ function AbaRetencao({ vs }: { vs: import('../types').Visitante[] }) {
   return (
     <>
       <div className="rel-stats">
-        <Stat valor={emEspera} rotulo="Em espera (silêncio)" cor="#94a3b8" />
-        <Stat valor={recusou} rotulo="Recusaram" cor="#ef4444" />
-        <Stat valor={encerrado} rotulo="Encerrados / inválidos" cor="#64748b" />
-        <Stat valor={vs.length ? Math.round((perdidos / vs.length) * 100) : 0} sufixo="%" rotulo="Fora do fluxo ativo" />
+        {FASES_FORA.map((f) => <Stat key={f.id} valor={n(f.id)} rotulo={f.nome} cor={f.cor} />)}
+        <Stat valor={vs.length ? Math.round((fora / vs.length) * 100) : 0} sufixo="%" rotulo="Fora do caminho" />
       </div>
-      <div className="card"><h3>Distribuição por status atual</h3><BarList fatias={porStatus} /></div>
+      <div className="rel-2col">
+        <div className="card"><h3>Por fase, agora</h3><BarList fatias={porFase} /></div>
+        <div className="card"><h3>Passo exato</h3><BarList fatias={porStatus} /></div>
+      </div>
       <p className="subtitulo" style={{ fontSize: 12.5, marginTop: 8 }}>
-        "Em espera" volta ao fluxo assim que a pessoa responde; "Recusou" mantém a porta aberta para um retorno futuro.
+        "{defFase('pausado').nome}" volta ao caminho assim que a pessoa responde; "{defFase('nao_quer').nome}" mantém a porta aberta para um retorno futuro.
       </p>
     </>
   )

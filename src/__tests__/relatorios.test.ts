@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { diaLocal, dentroDoPeriodo, jaAlcancou, funil, distribuicao } from '../relatorios'
+import { diaLocal, dentroDoPeriodo, jaAlcancou, funil, distribuicao, porFaseAtual } from '../relatorios'
 import type { Visitante } from '../types'
 
 function vis(status: Visitante['status'], historico: Visitante['status'][] = []): Visitante {
@@ -46,6 +46,15 @@ describe('relatórios (puros)', () => {
     for (let i = 1; i < etapas.length; i++) {
       expect(etapas[i].total).toBeLessThanOrEqual(etapas[i - 1].total)
     }
+  })
+
+  it('o funil segue as fases (e a fase do líder mostra os seus marcos); "agora" conta cada um uma vez', () => {
+    const vs = [vis('integrado'), vis('visitou'), vis('em_espera'), vis('novo')]
+    expect(funil(vs).map((e) => e.fase)).toEqual(['chegou', 'primeira_semana', 'com_lider', 'com_lider', 'com_lider', 'membro'])
+    const agora = porFaseAtual(vs)
+    expect(agora.reduce((t, f) => t + f.total, 0)).toBe(4)
+    expect(agora.find((f) => f.fase === 'com_lider')!.total).toBe(1)
+    expect(agora.find((f) => f.fase === 'pausado')!.total).toBe(1)
   })
 
   it('distribuicao conta e calcula porcentagem', () => {

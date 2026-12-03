@@ -73,7 +73,7 @@ export function montarFluxo(cfg: ConfigIgreja): FluxoVisitante {
         avanca: 'Quando o primeiro contato é registrado.',
         prazo: prazoDe(`Primeiro contato em até ${plural(al.primeiroContatoDias, 'dia', 'dias')}.`),
       }),
-      passo(2, 'Primeira semana', ['em_contato', 'aguardando_resposta'], {
+      passo(2, defFase('primeira_semana').nome, ['em_contato', 'aguardando_resposta'], {
         quem: integrador,
         oQue: 'Três contatos pelo WhatsApp, em sequência e com a mensagem já pronta: acolhida, convite para conhecer o grupo e convite para a celebração. Não há dia da semana fixo: a ficha mostra até quando fazer o próximo. Cada contato é registrado na ficha. Quem disse no cadastro que já visita um grupo vai direto ao líder.',
         avanca: 'Quando a pessoa aceita conhecer o grupo (e o grupo dela está escolhido).',
@@ -102,7 +102,7 @@ export function montarFluxo(cfg: ConfigIgreja): FluxoVisitante {
         avanca: 'Depois do batismo, a pessoa é recebida como membro.',
         opcional: true,
       }),
-      passo(7, 'Membro', ['integrado'], {
+      passo(7, defFase('membro').nome, ['integrado'], {
         quem: `${lider} e ${pastor}`,
         oQue: requisitos
           ? `A pessoa é recebida como membro e a jornada termina. Antes, a liderança confirma: ${requisitos}.`

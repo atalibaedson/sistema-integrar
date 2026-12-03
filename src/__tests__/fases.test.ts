@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { compararPrazo, contaDiasSemContato, detalheDaFase, diasSemContatoDe, faseDe, FASES, rotuloPrazo, vezDe } from '../fases'
+import { aplicarNomesFases, compararPrazo, contaDiasSemContato, defFase, detalheDaFase, diasSemContatoDe, faseDe, FASES, FASES_DO_CAMINHO, nomeFase, rotuloPrazo, vezDe } from '../fases'
 import type { AppState, ConfigIgreja, Interacao, Status, Usuario, Visitante } from '../types'
 
 const AGORA = new Date('2026-12-03T12:00:00-03:00')
@@ -111,5 +111,21 @@ describe('a fila de trabalho', () => {
   it('a fila põe o atraso mais antigo primeiro e quem não tem prazo por último', () => {
     const prazos = [undefined, '2026-12-05T10:00:00Z', '2026-11-20T10:00:00Z', undefined, '2026-12-01T10:00:00Z']
     expect([...prazos].sort(compararPrazo)).toEqual(['2026-11-20T10:00:00Z', '2026-12-01T10:00:00Z', '2026-12-05T10:00:00Z', undefined, undefined])
+  })
+})
+
+describe('nomes das fases por igreja', () => {
+  it('o nome personalizado vale em todo lugar; vazio volta ao padrão', () => {
+    aplicarNomesFases({ com_lider: 'Na Célula', pausado: '  ' })
+    try {
+      expect(defFase('com_lider').nome).toBe('Na Célula')
+      expect(nomeFase('com_lider')).toBe('Na Célula')
+      expect(FASES_DO_CAMINHO.find((f) => f.id === 'com_lider')!.nome).toBe('Na Célula')
+      expect(defFase('com_lider').nomePadrao).toBe('Com o líder')
+      expect(defFase('pausado').nome).toBe('Pausado') // em branco = padrão
+    } finally {
+      aplicarNomesFases(undefined)
+    }
+    expect(defFase('com_lider').nome).toBe('Com o líder')
   })
 })

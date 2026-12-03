@@ -13,6 +13,7 @@ import { useIgrejasDoUsuario, useVinculos, type IgrejaAcesso, trocarIgreja, lemb
 import { getIgrejaAtiva, getIgrejaPadraoDoSite, paginaSegueEndereco, rotaDeCadastroPublico } from './nuvem'
 import { aplicarRotulos, rotuloPapel, type Usuario } from './types'
 import { corDeContraste } from './tema'
+import { aplicarNomesFases } from './fases'
 import { IcoAjuda, IcoAuditoria, IcoPerfil, IcoCasa, IcoConfig, IcoJornada, IcoLua, IcoMais, IcoMapa, IcoMenu, IcoPainel, IcoRelatorios, IcoSair, IcoSeta, IcoSino, IcoSol, IcoTrocar, IcoUserCheck, IcoUserPlus, IcoUsuarios } from './icones'
 import { useAvisos } from './avisos'
 import { renovarAssinaturaPush } from './push'
@@ -263,6 +264,7 @@ export default function App() {
   // componentes filhos nesta mesma passada, e um efeito rodaria tarde demais
   // (sem mudar estado, nada re-renderizaria para corrigir).
   aplicarRotulos(estado.config)
+  aplicarNomesFases(estado.config.rotulosFase)
 
   // Página pública de cadastro segue o ENDEREÇO (ver nuvem.ts). Num navegador com outra igreja
   // escolhida no seletor, entrar ou sair dessa página recarrega o app na igreja certa — sem

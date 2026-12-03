@@ -1,5 +1,6 @@
 import { useState, type ReactNode } from 'react'
 import { useAppState } from '../store'
+import { nomeFase } from '../fases'
 import {
   IcoAjuda, IcoAlerta, IcoBusca, IcoCheck, IcoDownload, IcoEditar, IcoLampada, IcoMapa, IcoPainel, IcoUserPlus, IcoUsuarios,
 } from '../icones'
@@ -79,17 +80,17 @@ function secoes(termoGrupo: string): Secao[] {
       id: 'jornada', titulo: 'A jornada do visitante', resumo: 'As 5 fases, do "chegou" ao "virou membro".',
       blocos: [
         { passos: [
-          'Chegou — a pessoa foi cadastrada no culto (o acolhedor cadastra) ou pelo QR code (ela mesma preenche) e espera o 1º contato.',
-          'Primeira semana — três mensagens em sequência: acolhida, convite ao grupo e convite para a celebração. Sem dia fixo: a ficha mostra até quando fazer o próximo. O texto já vem pronto.',
-          `Com o líder — quando a pessoa aceita visitar (com a ${termoGrupo} escolhida), o líder fala com ela ANTES da visita, recebe a pessoa no encontro e confirma que assumiu o acompanhamento. A consolidação fica de apoio.`,
-          'Caminhando — a caminho do batismo, para quem ainda não é batizado. Quem já chegou batizado pula esta fase.',
-          'Membro 🎉 — ser recebido(a) como membro da igreja conclui a jornada.',
+          `${nomeFase('chegou')} — a pessoa foi cadastrada no culto (o acolhedor cadastra) ou pelo QR code (ela mesma preenche) e espera o 1º contato.`,
+          `${nomeFase('primeira_semana')} — três mensagens em sequência: acolhida, convite ao grupo e convite para a celebração. Sem dia fixo: a ficha mostra até quando fazer o próximo. O texto já vem pronto.`,
+          `${nomeFase('com_lider')} — quando a pessoa aceita visitar (com a ${termoGrupo} escolhida), o líder fala com ela ANTES da visita, recebe a pessoa no encontro e confirma que assumiu o acompanhamento. A consolidação fica de apoio.`,
+          `${nomeFase('caminhando')} — a caminho do batismo, para quem ainda não é batizado. Quem já chegou batizado pula esta fase.`,
+          `${nomeFase('membro')} 🎉 — ser recebido(a) como membro da igreja conclui a jornada.`,
         ] },
-        { nota: { tipo: 'info', texto: 'O batismo é um passo opcional: muitos já chegam batizados de outra igreja — e ninguém se batiza duas vezes. Por isso quem já é batizado vai direto de "Com o líder" para "Membro". O que fecha a jornada, nos dois caminhos, é virar membro.' } },
+        { nota: { tipo: 'info', texto: `O batismo é um passo opcional: muitos já chegam batizados de outra igreja — e ninguém se batiza duas vezes. Por isso quem já é batizado vai direto de "${nomeFase('com_lider')}" para "${nomeFase('membro')}". O que fecha a jornada, nos dois caminhos, é virar membro.` } },
         { nota: { tipo: 'info', texto: `Antes de receber como membro, o líder confirma dois requisitos (configuráveis pela Gestão): estar na ${termoGrupo} há pelo menos 3 meses e ter tido mais de 80% de frequência nesse período. Se faltar tempo, é possível receber como exceção — e isso fica registrado.` } },
         { nota: { tipo: 'info', texto: 'Você não precisa decorar isso: ao registrar cada contato, o sistema move a pessoa para o passo certo sozinho. No topo da ficha, "Agora é com" mostra de quem é a vez, o que fazer e até quando.' } },
         { nota: { tipo: 'warn', texto: 'Marcou a fase errada? Na ficha, no fim do cartão da jornada, use "↩ Voltar para a etapa anterior". Para trocar por qualquer outra, use a aba Acompanhamento → "Marcou errado?".' } },
-        { nota: { tipo: 'info', texto: 'Fora do caminho: "Pausado" (sem resposta por muitos dias, só informativos), "Não quer contato" (pediu no cadastro ou depois) e "Encerrado" (sem WhatsApp válido ou de passagem). Se a pessoa responder ou voltar à igreja, o caminho reabre.' } },
+        { nota: { tipo: 'info', texto: `Fora do caminho: "${nomeFase('pausado')}" (sem resposta por muitos dias, só informativos), "${nomeFase('nao_quer')}" (pediu no cadastro ou depois) e "${nomeFase('encerrado')}" (sem WhatsApp válido ou de passagem). Se a pessoa responder ou voltar à igreja, o caminho reabre.` } },
       ],
     },
     {

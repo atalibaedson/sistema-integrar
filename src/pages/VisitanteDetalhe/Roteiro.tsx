@@ -10,7 +10,7 @@ import {
 } from '../../actions'
 import { IcoAlerta, IcoCasa, IcoCheck, IcoDesfazer, IcoEditar, IcoGota, IcoMensagem, IcoRelogio, IcoWhats, IcoX } from '../../icones'
 import { retornoRecente } from '../../retornos'
-import { defFase, faseDe, FASES_DO_CAMINHO, FASES_FORA } from '../../fases'
+import { defFase, faseDe, FASES_DO_CAMINHO, FASES_FORA, nomeFase } from '../../fases'
 import { toast } from '../../toast'
 import { confirmar } from '../../confirmar'
 import { BotaoVirarMembro, CampoInicioConexao, fmt, fmtDia, SeletorData } from './comum'
@@ -218,7 +218,7 @@ function PassoAtual({ v, passo }: { v: Visitante; passo: number }) {
             <IcoRelogio size={16} /><div>
               {v.desejaContato === false && ints.length === 0
                 ? <>Pediu no cadastro para <b>não receber contato</b>. Envie só informativos (convite para a celebração); se procurar a igreja, registre o contato.</>
-                : <><b>Pausado</b>: {s.config.prazoEsperaDias} dias sem resposta. Envie só informativos; ao responder, registre o contato.</>}
+                : <><b>{nomeFase('pausado')}</b>: {s.config.prazoEsperaDias} dias sem resposta. Envie só informativos; ao responder, registre o contato.</>}
             </div>
           </div>
         )}
@@ -341,7 +341,7 @@ function PassoAtual({ v, passo }: { v: Visitante; passo: number }) {
               <button className="btn btn-sec" onClick={() => { setAguardando(false); setMotivoEspera('') }}>Cancelar</button>
             </div>
             <p className="rot-sub" style={{ marginTop: 8 }}>
-              A pessoa vai para <b>Pausado</b> e volta para o acompanhamento leve do time, com esse motivo salvo no histórico.
+              A pessoa vai para <b>{nomeFase('pausado')}</b> e volta para o acompanhamento leve do time, com esse motivo salvo no histórico.
             </p>
           </div>
         )}

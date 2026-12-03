@@ -320,7 +320,7 @@ export function calcularAlertas(s: AppState, agora: Date = new Date()): Alerta[]
         const faltam = prazoEspera - silencio
         out.push({
           chave: `quase_em_espera:${v.id}`, tipo: 'quase_em_espera', gravidade: 'warn', visitanteId: v.id, rota,
-          titulo: `${nome} vai para "Pausado" em ${pl(faltam, 'dia', 'dias')}`,
+          titulo: `${nome} vai para "${s.config?.rotulosFase?.pausado?.trim() || 'Pausado'}" em ${pl(faltam, 'dia', 'dias')}`,
           detalhe: `Sem resposta há ${silencio} dias. Um último contato pessoal ainda pode reabrir o vínculo.`,
           destinatarios: [resp], nivel: 0, dias: silencio,
         })
@@ -500,7 +500,7 @@ const ROTULO_TIPO: Record<TipoAlerta, [string, string]> = {
   lider_sem_contato: ['visitante esperando o líder', 'visitantes esperando o líder'],
   lider_nao_assumiu: ['confirmação do líder pendente', 'confirmações do líder pendentes'],
   resposta_recebida: ['resposta para ver', 'respostas para ver'],
-  quase_em_espera: ['prestes a ir para "Pausado"', 'prestes a ir para "Pausado"'],
+  quase_em_espera: ['visitante perto de pausar', 'visitantes perto de pausar'],
   cuidado: ['caso de cuidado', 'casos de cuidado'],
   equipe_parada: ['alerta de equipe parada', 'alertas de equipe parada'],
   acolhedor_parado: ['pessoa com fichas paradas', 'pessoas com fichas paradas'],

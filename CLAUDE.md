@@ -58,7 +58,9 @@ para quem não é líder e Aprovações sem pedido).
   (Pausado, Não quer contato, Encerrado): o vocabulário ÚNICO das telas (PURO; agrupa os 11 status da máquina).
   `vezDe` = de quem é a vez e até quando (cartão "Agora é com" da ficha); `diasSemContatoDe` = a medida única de
   atraso das listas (só conta até o líder assumir). `rotuloPrazo`/`compararPrazo` = a FILA de trabalho (Painel
-  "O que fazer agora" e Painel do líder, ordenados pelo prazo). Selo: `ChipFase.tsx`. Status crus só no histórico/relatórios.
+  "O que fazer agora" e Painel do líder, ordenados pelo prazo). Selo: `ChipFase.tsx`. Nome da fase = `defFase(id).nome`/`nomeFase(id)` (getter: a igreja
+  renomeia em Configurações → Jornada, `config.rotulosFase`, aplicado no App por `aplicarNomesFases`); não guarde o
+  nome em constante de módulo. Relatórios: funil e retenção por fase (`relatorios.ts`); status crus só no histórico/detalhe.
 - `retornos.ts` — visitante que **volta** (PURO): cadastro repetido (mesmo WhatsApp) não vira ficha nova; vira um
   `retorno` na ficha original (reabre em_espera/recusou e gera o aviso `voltou`). A equipe anota direto
   (`cadastrarVisitante`); o QR chega como ficha `encerrado` (SQL `anexar_visitante`) e `aplicarRetornos` (em

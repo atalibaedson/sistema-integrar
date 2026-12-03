@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { useAppState } from '../../store'
 import { type ConfigIgreja } from '../../types'
+import { nomeFase } from '../../fases'
 import { PALETAS } from '../../tema'
 import { toast } from '../../toast'
 import { BotaoSalvar } from '../../campos'
@@ -62,7 +63,7 @@ export default function AbaIgreja() {
         <h3>Regras do fluxo</h3>
         <p className="descricao-secao">Prazos que controlam as automações do acompanhamento.</p>
         <label className="campo" style={{ maxWidth: 380 }}>
-          <span>Dias sem resposta até ficar "Pausado" (em espera)</span>
+          <span>Dias sem resposta até ficar "{nomeFase('pausado')}" (em espera)</span>
           <input
             type="number" min={1} max={90} value={regras.d.prazoEsperaDias}
             onChange={(e) => regras.set({ prazoEsperaDias: Math.max(1, Number(e.target.value) || 14) })}

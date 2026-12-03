@@ -126,6 +126,9 @@ export interface ConfigIgreja {
   // Só guarda o que foi personalizado — o que ficar de fora usa o padrão.
   rotulosStatus?: Partial<Record<Status, string>>
   rotulosPapel?: Partial<Record<Papel, string>>
+  // Nomes das 5 fases e das situações fora do caminho (ids em fases.ts: chegou,
+  // primeira_semana, com_lider, caminhando, membro, pausado, nao_quer, encerrado)
+  rotulosFase?: Partial<Record<string, string>>
 
   // Datas marcadas no calendário da igreja (yyyy-mm-dd). O batismo e a recepção
   // de membros não acontecem em qualquer dia: são eventos com data marcada. A
