@@ -150,7 +150,7 @@ function secoes(termoGrupo: string): Secao[] {
           h: `🏠 Líder de ${termoGrupo} — recebe e integra no grupo`,
           p: `O que faz: recebe quem foi encaminhado, faz o contato antes da primeira visita, confirma que assumiu o acompanhamento e cuida da pessoa até o batismo e a recepção como membro. Trabalha pelo Painel do líder.`,
           passos: [
-            'Abra o Painel do líder: seus visitantes aparecem na ordem do prazo, com filtros por tarefa (atrasados / falar antes da visita / confirmar que assumiu / acompanhando). Depois da visita, você tem uma semana para confirmar que assumiu.',
+            'Abra o Painel do líder: seus visitantes aparecem na ordem do prazo, com filtros por tarefa (atrasados / falar antes da visita / confirmar que assumiu / acompanhando). Depois da visita, você tem 7 dias (ajustável pela Gestão) para confirmar que assumiu; passou disso, chega um aviso.',
             'Faça o contato pré-visita (mensagem pronta). Quando a pessoa visitar, marque "Visitou".',
             'Confirme que assumiu o acompanhamento.',
             `Registre a data em que ela começou a frequentar a ${termoGrupo}.`,

@@ -85,6 +85,7 @@ export const ICONE_ALERTA: Record<TipoAlerta, (p: { size?: number }) => JSX.Elem
   primeiro_contato: IcoWhats,
   contato_vencido: IcoRelogio,
   lider_sem_contato: IcoCasa,
+  lider_nao_assumiu: IcoCasa,
   resposta_recebida: IcoMensagem,
   quase_em_espera: IcoRelogio,
   cuidado: IcoAlerta,

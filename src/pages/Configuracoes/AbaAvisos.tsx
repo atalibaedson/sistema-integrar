@@ -66,6 +66,7 @@ export default function AbaAvisos() {
           {numero('primeiroContatoDias', '1º contato', 'Dias para o responsável fazer o 1º contato antes de o aviso ficar "atrasado".')}
           {numero('intervaloContatoDias', 'Contato pendente', `Dias sem registro de contato na fase "Primeira semana" até avisar. Também é o prazo do próximo contato mostrado na ficha.`)}
           {numero('liderSemContatoDias', 'Líder sem contato', `Dias com a pessoa "Com o líder", antes da visita, e o líder sem registrar contato.`)}
+          {numero('liderAssumirDias', 'Líder confirmar que assumiu', 'Dias depois da visita ao grupo para o líder confirmar que assumiu o acompanhamento. Também é o prazo mostrado na ficha e no Painel do líder. 0 desliga.', 60)}
           {numero('avisoEsperaDias', 'Antes do "Pausado"', `Quantos dias ANTES de ir automaticamente para "Pausado" (prazo de ${cfg.prazoEsperaDias ?? 14} dias) o responsável é avisado. 0 desliga.`, 14)}
           {numero('cuidadoDias', 'Cuidado / crise', 'Dias sem registro de contato num caso de cuidado até avisar os pastores (a 1ª vez é na hora).', 14)}
         </div>

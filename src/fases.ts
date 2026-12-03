@@ -85,8 +85,6 @@ export interface Vez {
 }
 
 const DIA = 86_400_000
-/** Dias, depois da visita ao grupo, para o líder confirmar que assumiu o acompanhamento. */
-export const DIAS_CONFIRMAR_ASSUMIU = 7
 const inicioDoDia = (d: Date) => new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime()
 
 function somarDias(iso: string, dias: number): string {
@@ -126,10 +124,10 @@ export function vezDe(s: Pick<AppState, 'usuarios' | 'conexoes' | 'config'>, v: 
       const liderFalou = ints.some((i) => i.data >= desde && i.autorPapel === 'lider')
       if (!liderFalou) prazo = somarDias(desde, cfg.liderSemContatoDias)
     }
-    // Visitou o grupo: o líder confirma que assumiu (ou explica por que não) em até uma semana
-    if (cfg.ativo && v.status === 'visitou') {
+    // Visitou o grupo: o líder confirma que assumiu (ou explica por que não) — Configurações → Avisos
+    if (cfg.ativo && v.status === 'visitou' && cfg.liderAssumirDias > 0) {
       const desde = [...v.historicoStatus].reverse().find((h) => h.para === 'visitou')?.data ?? v.atualizadoEm
-      prazo = somarDias(desde, DIAS_CONFIRMAR_ASSUMIU)
+      prazo = somarDias(desde, cfg.liderAssumirDias)
     }
     return { quem, papel: 'Líder', prazo, atrasado: atrasou(prazo) }
   }

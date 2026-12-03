@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { compararPrazo, contaDiasSemContato, detalheDaFase, diasSemContatoDe, DIAS_CONFIRMAR_ASSUMIU, faseDe, FASES, rotuloPrazo, vezDe } from '../fases'
+import { compararPrazo, contaDiasSemContato, detalheDaFase, diasSemContatoDe, faseDe, FASES, rotuloPrazo, vezDe } from '../fases'
 import type { AppState, ConfigIgreja, Interacao, Status, Usuario, Visitante } from '../types'
 
 const AGORA = new Date('2026-12-03T12:00:00-03:00')
@@ -87,13 +87,16 @@ describe('dias sem contato (a medida única das listas)', () => {
 })
 
 describe('a fila de trabalho', () => {
-  it('visitou o grupo: o líder tem uma semana para confirmar que assumiu', () => {
+  it('visitou o grupo: o líder tem uma semana (ajustável) para confirmar que assumiu', () => {
     const v = visitante('visitou', 9, { liderConexaoId: 'carla', conexaoId: 'cx' })
     const vez = vezDe(s, v, [], AGORA)
     expect(vez.quem?.id).toBe('carla')
-    expect(DIAS_CONFIRMAR_ASSUMIU).toBe(7)
-    expect(vez.atrasado).toBe(true) // 9 dias desde a visita > 7
+    expect(vez.atrasado).toBe(true) // 9 dias desde a visita > 7 (padrão)
     expect(vezDe(s, visitante('visitou', 2, { liderConexaoId: 'carla' }), [], AGORA).atrasado).toBe(false)
+    const comDez = { ...s, config: { alertas: { liderAssumirDias: 10 } } as unknown as ConfigIgreja }
+    expect(vezDe(comDez, v, [], AGORA).atrasado).toBe(false)
+    const desligado = { ...s, config: { alertas: { liderAssumirDias: 0 } } as unknown as ConfigIgreja }
+    expect(vezDe(desligado, v, [], AGORA).prazo).toBeUndefined()
   })
 
   it('o prazo em poucas palavras', () => {

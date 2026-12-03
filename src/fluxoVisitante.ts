@@ -89,6 +89,7 @@ export function montarFluxo(cfg: ConfigIgreja): FluxoVisitante {
         quem: lider,
         oQue: 'A pessoa participa do grupo pela primeira vez.',
         avanca: 'Quando o líder confirma que assumiu o acompanhamento.',
+        prazo: al.liderAssumirDias > 0 ? prazoDe(`O líder confirma que assumiu em até ${plural(al.liderAssumirDias, 'dia', 'dias')} depois da visita.`) : undefined,
       }),
       passo(5, 'O líder assume', ['transferido'], {
         quem: lider,

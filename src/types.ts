@@ -156,6 +156,7 @@ export interface ConfigAlertas {
   primeiroContatoDias: number // atribuído e ainda sem o 1º contato registrado
   intervaloContatoDias: number // sem registro de contato (cadência + tolerância)
   liderSemContatoDias: number // encaminhado ao líder e o líder não registrou contato
+  liderAssumirDias: number // visitou o grupo e o líder ainda não confirmou que assumiu (0 desliga)
   avisoEsperaDias: number // quantos dias ANTES de ir para "Em espera" avisar
   cuidadoDias: number // caso de cuidado/crise sem registro
   subirLiderDias: number // atraso a partir do qual o aviso sobe ao líder acima

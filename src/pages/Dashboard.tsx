@@ -31,6 +31,7 @@ const AVISO_CURTO: Partial<Record<TipoAlerta, string>> = {
   primeiro_contato: '1º contato atrasado',
   contato_vencido: 'Contato pendente',
   lider_sem_contato: 'O líder ainda não falou com a pessoa',
+  lider_nao_assumiu: 'Visitou: o líder confirma que assumiu',
   resposta_recebida: 'Respondeu: veja a resposta',
   quase_em_espera: 'Perto de ir para "Pausado": um último contato',
   cuidado: 'Cuidado: acione a liderança e registre',

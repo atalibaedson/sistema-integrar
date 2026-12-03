@@ -160,6 +160,19 @@ describe('acompanhamento em andamento', () => {
     feito.interacoes = [contato('a', 1, { autorId: 'lider', autorPapel: 'lider' })]
     expect(tipos(calcularAlertas(feito, AGORA))).not.toContain('lider_sem_contato')
   })
+  it('visitou e o líder não confirmou que assumiu: aviso ao líder depois do prazo, e sobe', () => {
+    const base = (dias: number, alertas = {}) => estado({
+      conexoes: [{ id: 'cx', nome: 'Grupo', liderId: 'lider', perfil: '', diaHorario: '' }],
+      visitantes: [visitante('a', 'visitou', dias, { responsavelId: 'ana', conexaoId: 'cx' })],
+      config: { ...estado().config, alertas },
+    })
+    expect(tipos(calcularAlertas(base(6), AGORA))).not.toContain('lider_nao_assumiu')
+    const a0 = de(calcularAlertas(base(7), AGORA), 'lider_nao_assumiu')!
+    expect(a0.destinatarios).toEqual(['lider'])
+    const a1 = de(calcularAlertas(base(10), AGORA), 'lider_nao_assumiu')!
+    expect(new Set(a1.destinatarios)).toEqual(new Set(['lider', 'chefe', 'ana']))
+    expect(tipos(calcularAlertas(base(30, { liderAssumirDias: 0 }), AGORA))).not.toContain('lider_nao_assumiu')
+  })
   it('sem líder definido avisa o responsável', () => {
     const s = estado({ visitantes: [visitante('a', 'encaminhado_lider', 4, { responsavelId: 'ana' })] })
     const a = de(calcularAlertas(s, AGORA), 'lider_sem_contato')!

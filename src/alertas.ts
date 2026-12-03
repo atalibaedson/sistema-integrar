@@ -20,6 +20,7 @@ export const ALERTAS_PADRAO: ConfigAlertas = {
   primeiroContatoDias: 2,
   intervaloContatoDias: 4, // cadência de ~3 dias entre contatos + 1 de tolerância
   liderSemContatoDias: 3,
+  liderAssumirDias: 7,
   avisoEsperaDias: 3,
   cuidadoDias: 1,
   subirLiderDias: 2,
@@ -49,7 +50,7 @@ export function alertasConfig(cfg?: { alertas?: Partial<ConfigAlertas> }): Confi
 
 export type TipoAlerta =
   | 'sem_responsavel' | 'novo_para_voce' | 'primeiro_contato' | 'contato_vencido'
-  | 'lider_sem_contato' | 'resposta_recebida' | 'quase_em_espera' | 'cuidado'
+  | 'lider_sem_contato' | 'lider_nao_assumiu' | 'resposta_recebida' | 'quase_em_espera' | 'cuidado'
   | 'equipe_parada' | 'acolhedor_parado' | 'culto_sem_cadastro' | 'voltou' | 'oracao'
 
 // Mesmos tons das etiquetas do Painel (.painel-ico-*, .painel-chip-*)
@@ -366,6 +367,24 @@ export function calcularAlertas(s: AppState, agora: Date = new Date()): Alerta[]
         })
       }
     }
+
+    // Visitou o grupo: o líder confirma que assumiu (ou anota por que não) — mesmo prazo
+    // do "Agora é com" da ficha (fases.ts → vezDe). Sobe como o aviso acima.
+    if (v.status === 'visitou' && cfg.liderAssumirDias > 0) {
+      const desde = [...v.historicoStatus].reverse().find((h) => h.para === 'visitou')?.data ?? v.atualizadoEm
+      const dias = diasEntre(desde, agora)
+      if (dias >= cfg.liderAssumirDias) {
+        const lideres = lideresDe(s, v)
+        const nivel = nivelPorAtraso(dias - cfg.liderAssumirDias, cfg)
+        out.push({
+          chave: `lider_nao_assumiu:${v.id}`, tipo: 'lider_nao_assumiu', visitanteId: v.id, rota,
+          gravidade: nivel >= 1 ? 'crit' : 'warn',
+          titulo: `Líder ainda não confirmou que assumiu ${nome}`,
+          detalhe: `Visitou o grupo ${quando(dias)}. O líder confirma que assumiu o acompanhamento, ou anota na ficha por que ainda não.`,
+          destinatarios: escalonar(s, lideres.length > 0 ? lideres : [resp], nivel, [resp]), nivel, dias,
+        })
+      }
+    }
   }
 
   // ---- Não abastecimento (visão da Gestão e dos pastores; resumo semanal) ----
@@ -479,6 +498,7 @@ const ROTULO_TIPO: Record<TipoAlerta, [string, string]> = {
   primeiro_contato: ['1º contato atrasado', '1ºs contatos atrasados'],
   contato_vencido: ['contato pendente', 'contatos pendentes'],
   lider_sem_contato: ['visitante esperando o líder', 'visitantes esperando o líder'],
+  lider_nao_assumiu: ['confirmação do líder pendente', 'confirmações do líder pendentes'],
   resposta_recebida: ['resposta para ver', 'respostas para ver'],
   quase_em_espera: ['prestes a ir para "Pausado"', 'prestes a ir para "Pausado"'],
   cuidado: ['caso de cuidado', 'casos de cuidado'],
