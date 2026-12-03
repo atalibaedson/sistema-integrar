@@ -4,13 +4,14 @@
 // Mudou uma regra do funil? Atualize aqui também (teste: fluxo-visitante.test.ts).
 // Módulo PURO: sem navegador nem React. Nenhum dado de pessoa entra aqui.
 import { alertasConfig } from './alertas'
-import { rotuloPapel, rotuloStatus, STATUS_COR, type ConfigIgreja, type Status } from './types'
+import { rotuloPapel, STATUS_COR, type ConfigIgreja, type Status } from './types'
+import { defFase, FASES } from './fases'
 
 export interface PassoFluxo {
   numero: number
   titulo: string
   status: Status[] // etapas do sistema que este passo cobre
-  etapas: string // os nomes dessas etapas, como a igreja chama
+  etapas: string // a FASE da jornada deste passo (fases.ts — o mesmo nome das outras telas)
   cor: string
   quem: string
   oQue: string
@@ -51,7 +52,7 @@ export function montarFluxo(cfg: ConfigIgreja): FluxoVisitante {
   const lider = rotuloPapel('lider')
   const pastor = rotuloPapel('pastor')
   const gestao = rotuloPapel('coordenacao')
-  const nomes = (l: Status[]) => l.map((s) => rotuloStatus(s)).join(' / ')
+  const faseDoPasso = (l: Status[]) => FASES.find((f) => f.statuses.includes(l[0]))!.nome
   const prazoDe = (texto: string) => (al.ativo ? texto : undefined)
 
   const requisitos = [
@@ -61,7 +62,7 @@ export function montarFluxo(cfg: ConfigIgreja): FluxoVisitante {
 
   const passo = (
     numero: number, titulo: string, status: Status[], resto: Omit<PassoFluxo, 'numero' | 'titulo' | 'status' | 'etapas' | 'cor'>,
-  ): PassoFluxo => ({ numero, titulo, status, etapas: nomes(status), cor: STATUS_COR[status[0]], ...resto })
+  ): PassoFluxo => ({ numero, titulo, status, etapas: faseDoPasso(status), cor: STATUS_COR[status[0]], ...resto })
 
   return {
     termoGrupo,
@@ -110,20 +111,20 @@ export function montarFluxo(cfg: ConfigIgreja): FluxoVisitante {
     ],
     desvios: [
       {
-        id: 'encerrado', titulo: rotuloStatus('encerrado'), cor: STATUS_COR.encerrado,
-        quando: 'Cadastro inválido ou repetido, ou visitante de passagem (de outra cidade).',
+        id: 'encerrado', titulo: defFase('encerrado').nome, cor: STATUS_COR.encerrado,
+        quando: 'Cadastro sem WhatsApp válido, ou visitante de passagem (de outra cidade).',
         fazer: 'Nada a fazer: o cadastro sai do acompanhamento.',
         volta: 'Não volta sozinho. Se foi engano, use “Corrigir status” na ficha.',
       },
       {
-        id: 'em_espera', titulo: rotuloStatus('em_espera'), cor: STATUS_COR.em_espera,
+        id: 'em_espera', titulo: defFase('pausado').nome, cor: STATUS_COR.em_espera,
         quando: `${plural(espera, 'dia', 'dias')} sem resposta (o sistema move sozinho), ou o líder sinaliza que a pessoa ainda não engajou.`,
         fazer: 'Sem cobrança: enviar apenas informativos da celebração.',
         volta: 'Se a pessoa responder, registre o contato: o acompanhamento recomeça.',
       },
       {
-        id: 'recusou', titulo: rotuloStatus('recusou'), cor: STATUS_COR.recusou,
-        quando: 'A pessoa pediu para não ser mais contatada. Pode acontecer em qualquer passo antes de virar membro.',
+        id: 'recusou', titulo: defFase('nao_quer').nome, cor: STATUS_COR.recusou,
+        quando: 'A pessoa pediu para não ser mais contatada (ou marcou no cadastro que não quer contato). Pode acontecer em qualquer passo antes de virar membro.',
         fazer: 'Parar os contatos, com gentileza.',
         volta: 'A porta segue aberta: se ela voltar a responder, o caminho reabre.',
       },

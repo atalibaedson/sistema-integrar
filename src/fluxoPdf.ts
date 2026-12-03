@@ -146,7 +146,7 @@ export function montarFluxoPdf(Doc: typeof jsPDF, f: FluxoVisitante, igreja: str
     doc.setFont('times', 'bold'); doc.setFontSize(14); doc.setTextColor(TOKENS.texto)
     doc.text(p.opcional ? `${p.titulo} (opcional)` : p.titulo, xT, y + 8)
     y += 25
-    campo('Etapa no sistema', p.etapas, xT, lT)
+    campo('Fase', p.etapas, xT, lT)
     campo('Quem faz', p.quem, xT, lT)
     campo('O que acontece', p.oQue, xT, lT)
     campo('Como avança', p.avanca, xT, lT)

@@ -1,5 +1,5 @@
 import { useAppState } from '../../store'
-import { rotuloPapel, rotuloStatus, type ConfigAlertas } from '../../types'
+import { rotuloPapel, type ConfigAlertas } from '../../types'
 import { ALERTAS_PADRAO, alertasConfig } from '../../alertas'
 import { BotaoSalvar } from '../../campos'
 import { toast } from '../../toast'
@@ -64,9 +64,9 @@ export default function AbaAvisos() {
         <div className="ac-grupo">
           {numero('semResponsavelDias', 'Visitante sem responsável', 'Dias depois do cadastro sem ninguém assumir (aviso à Gestão).')}
           {numero('primeiroContatoDias', '1º contato', 'Dias para o responsável fazer o 1º contato antes de o aviso ficar "atrasado".')}
-          {numero('intervaloContatoDias', 'Contato pendente', `Dias sem registro de contato em "${rotuloStatus('em_contato')}" ou "${rotuloStatus('aguardando_resposta')}" até avisar.`)}
-          {numero('liderSemContatoDias', 'Líder sem contato', `Dias com a pessoa em "${rotuloStatus('encaminhado_lider')}" e o líder sem registrar contato.`)}
-          {numero('avisoEsperaDias', 'Antes do "Em espera"', `Quantos dias ANTES de ir automaticamente para "${rotuloStatus('em_espera')}" (prazo de ${cfg.prazoEsperaDias ?? 14} dias) o responsável é avisado. 0 desliga.`, 14)}
+          {numero('intervaloContatoDias', 'Contato pendente', `Dias sem registro de contato na fase "Primeira semana" até avisar. Também é o prazo do próximo contato mostrado na ficha.`)}
+          {numero('liderSemContatoDias', 'Líder sem contato', `Dias com a pessoa "Com o líder", antes da visita, e o líder sem registrar contato.`)}
+          {numero('avisoEsperaDias', 'Antes do "Pausado"', `Quantos dias ANTES de ir automaticamente para "Pausado" (prazo de ${cfg.prazoEsperaDias ?? 14} dias) o responsável é avisado. 0 desliga.`, 14)}
           {numero('cuidadoDias', 'Cuidado / crise', 'Dias sem registro de contato num caso de cuidado até avisar os pastores (a 1ª vez é na hora).', 14)}
         </div>
       </div>

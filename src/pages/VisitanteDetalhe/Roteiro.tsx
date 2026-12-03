@@ -9,8 +9,8 @@ import {
   proximoTipoContato, registrarBatismoRealizado, registrarInteracao, type Classificacao,
 } from '../../actions'
 import { IcoAlerta, IcoCasa, IcoCheck, IcoDesfazer, IcoEditar, IcoGota, IcoMensagem, IcoRelogio, IcoWhats, IcoX } from '../../icones'
-import { alertasConfig } from '../../alertas'
 import { retornoRecente } from '../../retornos'
+import { defFase, faseDe, FASES_DO_CAMINHO, FASES_FORA } from '../../fases'
 import { toast } from '../../toast'
 import { confirmar } from '../../confirmar'
 import { BotaoVirarMembro, CampoInicioConexao, fmt, fmtDia, SeletorData } from './comum'
@@ -53,8 +53,15 @@ export default function Roteiro({ v }: { v: Visitante }) {
   ]
 
   const feito = (n: number) => concluido || n < passoAtual
-  const atual = (n: number) => !concluido && n === passoAtual
   const passoAtualObj = passos[passoAtual - 1]
+  // A barra mostra as 5 FASES (fases.ts), os mesmos nomes da Jornada e da lista; os 7
+  // passos continuam no histórico abaixo e na lógica do cartão. Quem acabou de chegar já
+  // está na Primeira semana (o cadastro foi feito); fora do caminho, também.
+  const faseV = faseDe(v)
+  const idxFase = concluido ? FASES_DO_CAMINHO.length
+    : faseV === 'chegou' || FASES_FORA.some((f) => f.id === faseV) ? 1
+      : FASES_DO_CAMINHO.findIndex((f) => f.id === faseV)
+  const faseDoCard = FASES_DO_CAMINHO[Math.min(idxFase, FASES_DO_CAMINHO.length - 1)]
   // No passo 5 há dois momentos: esperando o líder assumir (visitou) e o líder acompanhando
   const tituloAtual = v.status === 'visitou' ? `${v.nome.split(' ')[0]} visitou o grupo: falta o líder assumir`
     : v.status === 'transferido' ? `O líder acompanha ${v.nome.split(' ')[0]}`
@@ -87,24 +94,29 @@ export default function Roteiro({ v }: { v: Visitante }) {
         </div>
       )}
 
-      {/* Stepper horizontal */}
+      {/* Fases da jornada */}
       <div className="stepper" style={{ padding: '8px 0 4px' }}>
-        {passos.map((p, i) => (
-          <div key={p.n} className={`step ${feito(p.n) ? 'feito' : ''} ${atual(p.n) ? 'atual' : ''}`}>
-            <div className="step-bola">
-              {feito(p.n) ? <IcoCheck size={13} /> : p.n}
+        {FASES_DO_CAMINHO.map((f, i) => {
+          const pulou = f.id === 'caminhando' && v.situacaoBatismo === 'ja_batizado' && i < idxFase
+          return (
+            <div key={f.id} className={`step ${i < idxFase ? 'feito' : ''} ${i === idxFase ? 'atual' : ''}`}>
+              <div className="step-bola">{i < idxFase ? <IcoCheck size={13} /> : i + 1}</div>
+              <div className="step-rotulo">{f.nome}{pulou ? ' ✓' : ''}</div>
+              {i < FASES_DO_CAMINHO.length - 1 && <div className="step-linha" />}
             </div>
-            <div className="step-rotulo">{p.label}</div>
-            {i < passos.length - 1 && <div className="step-linha" />}
-          </div>
-        ))}
+          )
+        })}
       </div>
 
       {/* Card da ação atual */}
       {!concluido && passoAtualObj && (
         <div className="jornada-acao-card">
-          <div className="jornada-acao-etapa">Etapa {passoAtual} de {passos.length}</div>
+          <div className="jornada-acao-etapa">
+            Fase {idxFase + 1} de {FASES_DO_CAMINHO.length} · {faseDoCard.nome}
+            {FASES_FORA.some((f) => f.id === faseV) && <> · <b>{defFase(faseV).nome}</b></>}
+          </div>
           <h4 className="jornada-acao-titulo">{tituloAtual}</h4>
+          {faseV === 'com_lider' && <PassosDoLider v={v} liderFalouEm={liderFalouEm} visitouEm={dataDe('visitou')} />}
           <PassoAtual v={v} passo={passoAtual} />
         </div>
       )}
@@ -138,6 +150,24 @@ export default function Roteiro({ v }: { v: Visitante }) {
           <IcoDesfazer size={13} /> Voltar para a etapa anterior ({rotuloStatus(statusAnterior)})
         </button>
       )}
+    </div>
+  )
+}
+
+/* ================= Os 3 passos da fase "Com o líder" ================= */
+// Como os 3 contatos da primeira semana: o que já aconteceu fica com ✓.
+function PassosDoLider({ v, liderFalouEm, visitouEm }: { v: Visitante; liderFalouEm?: string; visitouEm?: string }) {
+  const visitou = !!visitouEm || v.status === 'visitou' || v.status === 'transferido'
+  const itens = [
+    { rotulo: 'O líder fala com a pessoa', feito: !!liderFalouEm || visitou },
+    { rotulo: 'Visita ao grupo', feito: visitou },
+    { rotulo: 'O líder assume', feito: v.status === 'transferido' },
+  ]
+  return (
+    <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', marginBottom: 10 }}>
+      {itens.map((it, i) => (
+        <span key={it.rotulo} className={`chip-num ${it.feito ? 'feito' : ''}`}><span className="n">{it.feito ? '✓' : i + 1}</span>{it.rotulo}</span>
+      ))}
     </div>
   )
 }
@@ -179,7 +209,6 @@ function PassoAtual({ v, passo }: { v: Visitante; passo: number }) {
           <span className={`chip-num ${fez('conexao') ? 'feito' : ''}`}><span className="n">{fez('conexao') ? '✓' : '2'}</span>Convite para a {s.config.termoGrupo?.trim() || 'Conexão'}</span>
           <span className={`chip-num ${fez('celebracao') ? 'feito' : ''}`}><span className="n">{fez('celebracao') ? '✓' : '3'}</span>Convite para a celebração</span>
         </div>
-        {v.status !== 'em_espera' && v.status !== 'recusou' && <PrazoProximoContato v={v} />}
         {v.desejaConexao === JA_VISITA_CONEXAO && ['novo', 'em_contato', 'aguardando_resposta'].includes(v.status) && (
           <JaFrequenta v={v} />
         )}
@@ -189,7 +218,7 @@ function PassoAtual({ v, passo }: { v: Visitante; passo: number }) {
             <IcoRelogio size={16} /><div>
               {v.desejaContato === false && ints.length === 0
                 ? <>Pediu no cadastro para <b>não receber contato</b>. Envie só informativos (convite para a celebração); se procurar a igreja, registre o contato.</>
-                : <>Em espera ({s.config.prazoEsperaDias} dias sem resposta). Envie só informativos; ao responder, registre o contato.</>}
+                : <><b>Pausado</b>: {s.config.prazoEsperaDias} dias sem resposta. Envie só informativos; ao responder, registre o contato.</>}
             </div>
           </div>
         )}
@@ -312,7 +341,7 @@ function PassoAtual({ v, passo }: { v: Visitante; passo: number }) {
               <button className="btn btn-sec" onClick={() => { setAguardando(false); setMotivoEspera('') }}>Cancelar</button>
             </div>
             <p className="rot-sub" style={{ marginTop: 8 }}>
-              A pessoa fica <b>Em espera</b> e volta para o acompanhamento leve do time, com esse motivo salvo no histórico.
+              A pessoa vai para <b>Pausado</b> e volta para o acompanhamento leve do time, com esse motivo salvo no histórico.
             </p>
           </div>
         )}
@@ -700,26 +729,5 @@ function JaFrequenta({ v }: { v: Visitante }) {
         </div>
       </div>
     </div>
-  )
-}
-
-/* ================= Prazo do próximo contato (primeira semana) ================= */
-// Sem dia da semana fixo: o prazo conta do último contato (ou do cadastro), com os
-// mesmos dias dos avisos (Configurações → Avisos).
-function PrazoProximoContato({ v }: { v: Visitante }) {
-  const s = useAppState()
-  const cfg = alertasConfig(s.config)
-  if (!cfg.ativo) return null
-  const ultimo = interacoesDe(s, v.id).map((i) => i.data).sort().pop()
-  const dias = ultimo ? cfg.intervaloContatoDias : cfg.primeiroContatoDias
-  const limite = new Date(ultimo ?? v.dataCadastro)
-  limite.setDate(limite.getDate() + dias)
-  const hoje = new Date()
-  const atrasado = limite.getTime() < new Date(hoje.getFullYear(), hoje.getMonth(), hoje.getDate()).getTime()
-  const quando = limite.toLocaleDateString('pt-BR', { weekday: 'short', day: '2-digit', month: '2-digit' })
-  return (
-    <p className={`rot-prazo ${atrasado ? 'atrasado' : ''}`}>
-      <IcoRelogio size={13} /> {ultimo ? 'Próximo contato' : '1º contato'} {atrasado ? <b>atrasado desde {quando}</b> : <>até <b>{quando}</b></>}
-    </p>
   )
 }

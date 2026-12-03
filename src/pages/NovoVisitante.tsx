@@ -11,7 +11,7 @@ import { soAcolhedor, useUsuarioAtualId, usuarioAtual } from '../acesso'
 import { navegar } from '../router'
 import { toast } from '../toast'
 import {
-  IcoAlerta, IcoCadeado, IcoCheck, IcoCoracao, IcoIgreja, IcoLampada, IcoMapa, IcoMensagem, IcoQr, IcoUsuario,
+  IcoAlerta, IcoCadeado, IcoCheck, IcoCoracao, IcoIgreja, IcoLampada, IcoMais, IcoMapa, IcoMensagem, IcoQr, IcoUsuario,
 } from '../icones'
 
 // Cadastro feito pela equipe (abordagem no culto). Segue o MESMO padrão do
@@ -34,7 +34,12 @@ export default function NovoVisitante() {
   const [cidade, setCidade] = useState('')
   // Culto e data juntos: valor "data|culto" (ocorrência dos últimos 7 dias)
   // ou "|culto" (outra data — abre o campo de data manual)
-  const [cultoSel, setCultoSel] = useState('')
+  const ocorrencias = ocorrenciasParaVisitante(s.config.cultosDef)
+  // Já vem marcado o culto mais recente (quase sempre é o de hoje): um toque a menos na porta
+  const cultoPadrao = ocorrencias[0] ? `${ocorrencias[0].data}|${ocorrencias[0].culto}` : ''
+  const [cultoSel, setCultoSel] = useState(cultoPadrao)
+  const [outroCulto, setOutroCulto] = useState(false) // abriu a lista completa de cultos/datas
+  const [maisDados, setMaisDados] = useState(false) // o resto do cadastro (opcional)
   const [dataManual, setDataManual] = useState('')
   const [primeiraVez, setPrimeiraVez] = useState('')
   const [membroOutra, setMembroOutra] = useState('')
@@ -68,17 +73,16 @@ export default function NovoVisitante() {
 
   function limparForm() {
     setNome(''); setWhatsapp(''); setEmail(''); setDataNascimento(''); setSituacao('')
-    setCep(''); setNumero(''); setEndereco(''); setBairro(''); setCidade(''); setCultoSel(''); setDataManual('')
+    setCep(''); setNumero(''); setEndereco(''); setBairro(''); setCidade(''); setCultoSel(cultoPadrao); setOutroCulto(false); setDataManual('')
     setPrimeiraVez(''); setMembroOutra(''); setBatismo(''); setComoConheceu('')
     setDesejaConexao(''); setDesejaContato(''); setHorario(''); setPedidoOracao('')
-    setMenor(false); setOutraCidade(false); setObs(''); setConsentimento(false); setAvisos([])
+    setMenor(false); setOutraCidade(false); setObs(''); setConsentimento(false); setAvisos([]); setMaisDados(false)
   }
 
   const conexaoSugerida = sugerirConexao(s, bairro, situacao || undefined, menor)
   // Alerta de duplicado em tempo real, enquanto digita (WhatsApp ou e-mail)
   const duplicado = buscarDuplicado(s, whatsapp, email)
 
-  const ocorrencias = ocorrenciasParaVisitante(s.config.cultosDef)
   const [dataVisitaSel, cultoNome] = [
     cultoSel.slice(0, cultoSel.indexOf('|')),
     cultoSel.slice(cultoSel.indexOf('|') + 1),
@@ -150,7 +154,7 @@ export default function NovoVisitante() {
   return (
     <div>
       <h1 className="titulo-pagina">Novo visitante</h1>
-      <p className="subtitulo">Cadastro feito pela equipe na abordagem do culto.</p>
+      <p className="subtitulo">Na porta do culto, basta o essencial. O resto dá para completar depois, na ficha.</p>
 
       {avisos.map((a, i) => (
         <div className="alerta alerta-warn" key={i}><IcoAlerta size={16} /><div>{a}</div></div>
@@ -160,30 +164,13 @@ export default function NovoVisitante() {
       <form onSubmit={enviar} className="card novo-form">
         {/* ---------- Dados da pessoa ---------- */}
         <div className="ac-secao">
-          <div className="ac-secao-titulo"><IcoUsuario size={18} /> Dados da pessoa</div>
+          <div className="ac-secao-titulo"><IcoUsuario size={18} /> O essencial</div>
           <label className="campo"><span>Nome *</span>
             <input type="text" value={nome} onChange={(e) => setNome(e.target.value)} placeholder="Nome completo" autoFocus />
           </label>
-          <div className="ac-grupo">
-            <label className="campo"><span>WhatsApp *</span>
-              <input type="tel" value={whatsapp} onChange={(e) => setWhatsapp(e.target.value)} placeholder="(00) 90000-0000" />
-            </label>
-            <div className="campo"><span>Data de nascimento</span>
-              <SeletorData value={dataNascimento} onChange={setDataNascimento} max={new Date().toISOString().slice(0, 10)} />
-            </div>
-          </div>
-          <div className="ac-grupo">
-            <label className="campo"><span>E-mail <em className="campo-dica">(opcional)</em></span>
-              <input type="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="pessoa@exemplo.com" />
-            </label>
-            <label className="campo"><span>Estado civil</span>
-              <select value={situacao} onChange={(e) => setSituacao(e.target.value as SituacaoCivil | '')}>
-                <option value="">— selecionar —</option>
-                {Object.entries(SITUACAO_CIVIL_LABEL).map(([k, l]) => <option key={k} value={k}>{l}</option>)}
-              </select>
-            </label>
-          </div>
-
+          <label className="campo"><span>WhatsApp *</span>
+            <input type="tel" value={whatsapp} onChange={(e) => setWhatsapp(e.target.value)} placeholder="(00) 90000-0000" />
+          </label>
           {duplicado && (
             <div className="alerta alerta-warn">
               <IcoAlerta size={16} /><div>
@@ -194,6 +181,73 @@ export default function NovoVisitante() {
               </div>
             </div>
           )}
+          <label className="campo"><span>Em qual culto?</span>
+            <select
+              value={outroCulto ? '__outro' : cultoSel}
+              onChange={(e) => {
+                if (e.target.value === '__outro') { setOutroCulto(true); setCultoSel('') } else { setOutroCulto(false); setCultoSel(e.target.value) }
+                setDataManual('')
+              }}
+            >
+              <option value="">— selecionar —</option>
+              {ocorrencias.slice(0, 2).map((o) => (
+                <option key={`${o.data}|${o.culto}`} value={`${o.data}|${o.culto}`}>{o.rotulo}</option>
+              ))}
+              <option value="__outro">Outro culto ou data…</option>
+            </select>
+          </label>
+          {outroCulto && (
+            <div className="ac-grupo">
+              <label className="campo"><span>Qual culto?</span>
+                <select value={cultoSel} onChange={(e) => { setCultoSel(e.target.value); setDataManual('') }}>
+                  <option value="">— selecionar —</option>
+                  {ocorrencias.length > 0 && (
+                    <optgroup label="Cultos desta semana">
+                      {ocorrencias.map((o) => (
+                        <option key={`${o.data}|${o.culto}`} value={`${o.data}|${o.culto}`}>{o.rotulo}</option>
+                      ))}
+                    </optgroup>
+                  )}
+                  <optgroup label="Outra data (informar ao lado)">
+                    {s.config.cultosDef.map((c) => <option key={`|${c.nome}`} value={`|${c.nome}`}>{c.nome}{c.horario ? ` · ${c.horario}` : ''}</option>)}
+                  </optgroup>
+                </select>
+              </label>
+              {cultoSel !== '' && !dataVisitaSel && (
+                <div className="campo"><span>Data da visita</span>
+                  <SeletorData value={dataManual} onChange={setDataManual} max={new Date().toISOString().slice(0, 10)} />
+                </div>
+              )}
+            </div>
+          )}
+          <div className="campo"><span>Quer que alguém da equipe entre em contato?</span>
+            <Escolha valor={desejaContato} opcoes={SIM_NAO} onEscolher={setDesejaContato} />
+          </div>
+        </div>
+
+        {/* ---------- Mais dados (opcional): o resto completa-se depois, na ficha ---------- */}
+        <button type="button" className="novo-mais" aria-expanded={maisDados} onClick={() => setMaisDados(!maisDados)}>
+          <IcoMais size={15} /> {maisDados ? 'Esconder os outros dados' : 'Mais dados (opcional)'}
+          <span>nascimento, endereço, como conheceu, grupo, fé, pedido de oração, sinalizações</span>
+        </button>
+        {maisDados && (
+          <>
+        <div className="ac-secao">
+          <div className="ac-secao-titulo"><IcoUsuario size={18} /> Dados da pessoa</div>
+          <div className="ac-grupo">
+            <div className="campo"><span>Data de nascimento</span>
+              <SeletorData value={dataNascimento} onChange={setDataNascimento} max={new Date().toISOString().slice(0, 10)} />
+            </div>
+            <label className="campo"><span>E-mail</span>
+              <input type="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="pessoa@exemplo.com" />
+            </label>
+          </div>
+          <label className="campo"><span>Estado civil</span>
+            <select value={situacao} onChange={(e) => setSituacao(e.target.value as SituacaoCivil | '')}>
+              <option value="">— selecionar —</option>
+              {Object.entries(SITUACAO_CIVIL_LABEL).map(([k, l]) => <option key={k} value={k}>{l}</option>)}
+            </select>
+          </label>
         </div>
 
         {/* ---------- Onde mora ---------- */}
@@ -242,31 +296,8 @@ export default function NovoVisitante() {
           </div>
         </div>
 
-        {/* ---------- Sobre a visita ---------- */}
         <div className="ac-secao">
           <div className="ac-secao-titulo"><IcoIgreja size={18} /> Sobre a visita</div>
-          <div className="ac-grupo">
-            <label className="campo"><span>Em qual culto visitou pela 1ª vez?</span>
-              <select value={cultoSel} onChange={(e) => { setCultoSel(e.target.value); setDataManual('') }}>
-                <option value="">— selecionar —</option>
-                {ocorrencias.length > 0 && (
-                  <optgroup label="Cultos desta semana">
-                    {ocorrencias.map((o) => (
-                      <option key={`${o.data}|${o.culto}`} value={`${o.data}|${o.culto}`}>{o.rotulo}</option>
-                    ))}
-                  </optgroup>
-                )}
-                <optgroup label="Outra data (informar ao lado)">
-                  {s.config.cultosDef.map((c) => <option key={`|${c.nome}`} value={`|${c.nome}`}>{c.nome}{c.horario ? ` · ${c.horario}` : ''}</option>)}
-                </optgroup>
-              </select>
-            </label>
-            {cultoSel !== '' && !dataVisitaSel && (
-              <div className="campo"><span>Data da visita</span>
-                <SeletorData value={dataManual} onChange={setDataManual} max={new Date().toISOString().slice(0, 10)} />
-              </div>
-            )}
-          </div>
           <div className="campo"><span>É a primeira vez na {s.config.nomeIgreja}?</span>
             <Escolha valor={primeiraVez} opcoes={SIM_NAO} onEscolher={setPrimeiraVez} />
           </div>
@@ -313,9 +344,6 @@ export default function NovoVisitante() {
         {/* ---------- Contato e oração ---------- */}
         <div className="ac-secao">
           <div className="ac-secao-titulo"><IcoMensagem size={18} /> Contato e oração</div>
-          <div className="campo"><span>Quer que alguém da equipe entre em contato?</span>
-            <Escolha valor={desejaContato} opcoes={SIM_NAO} onEscolher={setDesejaContato} />
-          </div>
           {desejaContato === 'sim' && (
             <div className="campo"><span>Qual o melhor horário?</span>
               <Escolha
@@ -345,6 +373,9 @@ export default function NovoVisitante() {
             <input type="text" value={obs} onChange={(e) => setObs(e.target.value)} placeholder="Algo que ajude quem for fazer o contato." />
           </label>
         </div>
+
+          </>
+        )}
 
         {/* ---------- Consentimento ---------- */}
         <div className="ac-secao">

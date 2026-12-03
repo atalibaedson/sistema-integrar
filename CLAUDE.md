@@ -39,7 +39,9 @@ estado externo — hooks + `useSyncExternalStore`.
 
 Fluxo de boot e roteamento central: **`src/App.tsx`** (ler primeiro). Ele decide
 rotas públicas (autocadastro, cadastro-integrante, entrar), login obrigatório,
-aprovação de conta e aplica a identidade da igreja (cores + rótulos).
+aprovação de conta e aplica a identidade da igreja (cores + rótulos). Menu por papel:
+`MENU_PRINCIPAL` à vista, `MENU_MAIS` no "Mais" recolhível (`vaiParaMais` empurra Painel do líder
+para quem não é líder e Aprovações sem pedido).
 
 ## Mapa dos arquivos
 
@@ -52,6 +54,10 @@ aprovação de conta e aplica a identidade da igreja (cores + rótulos).
 - `actions.ts` — regras de negócio: cadastrar visitante/integrante, registrar
   interação, mudar status, aprovar conta, batismo/membresia, próxima ação sugerida.
 - `machine.ts` — máquina de estados do visitante (transições permitidas do funil).
+- `fases.ts` — as **5 fases** (Chegou → Primeira semana → Com o líder → Caminhando → Membro) + fora do caminho
+  (Pausado, Não quer contato, Encerrado): o vocabulário ÚNICO das telas (PURO; agrupa os 11 status da máquina).
+  `vezDe` = de quem é a vez e até quando (cartão "Agora é com" da ficha); `diasSemContatoDe` = a medida única de
+  atraso das listas (só conta até o líder assumir). Selo: `ChipFase.tsx`. Status crus só no histórico/relatórios.
 - `retornos.ts` — visitante que **volta** (PURO): cadastro repetido (mesmo WhatsApp) não vira ficha nova; vira um
   `retorno` na ficha original (reabre em_espera/recusou e gera o aviso `voltou`). A equipe anota direto
   (`cadastrarVisitante`); o QR chega como ficha `encerrado` (SQL `anexar_visitante`) e `aplicarRetornos` (em
@@ -111,8 +117,8 @@ aprovação de conta e aplica a identidade da igreja (cores + rótulos).
   se um deploy novo trocou os arquivos, recarrega a página uma vez em vez de quebrar.
 
 ### Telas (`src/pages/`)
-Painel (`Dashboard`), `Avisos` (central de avisos + ativar push), `Jornada`, `Visitantes` (lista) → `VisitanteDetalhe` (ficha,
-grande), `NovoVisitante`, `PainelLider`, `Equipe/` (pasta: `index` lista + resumo, `Hierarquia` em árvore, `EditarMembro` e
+Painel (`Dashboard`: uma lista só, "O que fazer agora", + fases da jornada), `Avisos` (central de avisos + ativar push), `Jornada`, `Visitantes` (lista) → `VisitanteDetalhe` (ficha,
+grande), `NovoVisitante` (curto: o essencial + "Mais dados"), `PainelLider`, `Equipe/` (pasta: `index` lista + resumo, `Hierarquia` em árvore, `EditarMembro` e
 `NovoMembro` na `Gaveta` lateral, `comum` com chips/seletor de funções), `Aprovacoes`, `Auditoria`,
 `Relatorios`, `Configuracoes` (grande, por abas), `Ajuda`. Públicas: `Autocadastro`,
 `CadastroIntegrante`, `Entrar`, `NovaSenha` (link "esqueci a senha"), `AguardandoAprovacao`.

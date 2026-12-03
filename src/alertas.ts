@@ -309,7 +309,7 @@ export function calcularAlertas(s: AppState, agora: Date = new Date()): Alerta[]
         })
       }
 
-      // Perto de ir para "Em espera" (silêncio do visitante)
+      // Perto de ir para "Pausado" (em espera: silêncio do visitante)
       const respondeuEm = ints.find((i) => i.respondeu)?.data ?? v.dataCadastro
       const voltouEm = (v.retornos ?? []).map((r) => r.em).sort().pop() ?? ''
       const ultimaResposta = voltouEm > respondeuEm ? voltouEm : respondeuEm // voltar à igreja também conta
@@ -319,7 +319,7 @@ export function calcularAlertas(s: AppState, agora: Date = new Date()): Alerta[]
         const faltam = prazoEspera - silencio
         out.push({
           chave: `quase_em_espera:${v.id}`, tipo: 'quase_em_espera', gravidade: 'warn', visitanteId: v.id, rota,
-          titulo: `${nome} vai para "Em espera" em ${pl(faltam, 'dia', 'dias')}`,
+          titulo: `${nome} vai para "Pausado" em ${pl(faltam, 'dia', 'dias')}`,
           detalhe: `Sem resposta há ${silencio} dias. Um último contato pessoal ainda pode reabrir o vínculo.`,
           destinatarios: [resp], nivel: 0, dias: silencio,
         })
@@ -480,7 +480,7 @@ const ROTULO_TIPO: Record<TipoAlerta, [string, string]> = {
   contato_vencido: ['contato pendente', 'contatos pendentes'],
   lider_sem_contato: ['visitante esperando o líder', 'visitantes esperando o líder'],
   resposta_recebida: ['resposta para ver', 'respostas para ver'],
-  quase_em_espera: ['prestes a ir para "Em espera"', 'prestes a ir para "Em espera"'],
+  quase_em_espera: ['prestes a ir para "Pausado"', 'prestes a ir para "Pausado"'],
   cuidado: ['caso de cuidado', 'casos de cuidado'],
   equipe_parada: ['alerta de equipe parada', 'alertas de equipe parada'],
   acolhedor_parado: ['pessoa com fichas paradas', 'pessoas com fichas paradas'],

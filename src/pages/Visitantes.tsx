@@ -1,27 +1,30 @@
 import { useState } from 'react'
-import { consolidadoresAtivos, diasSemAtualizacao, semAtualizacao, semResponsavel, useAppState, ultimaRespostaOuCadastro, usuarioPorId } from '../store'
-import { diasDesde } from '../machine'
-import { estiloStatus, rotuloStatus, STATUS_COR, type Status, type Visitante } from '../types'
+import { consolidadoresAtivos, interacoesDe, semResponsavel, useAppState, usuarioPorId } from '../store'
+import { type Visitante } from '../types'
 import { linkWhatsApp, normalizarTexto, proximaAcao } from '../actions'
 import { navegar } from '../router'
-import { IcoBusca, IcoRelogio, IcoSino, IcoWhats } from '../icones'
+import { IcoBusca, IcoSino, IcoWhats } from '../icones'
+import { contaDiasSemContato, diasSemContatoDe, faseDe, FASES_DO_CAMINHO, FASES_FORA, type Fase } from '../fases'
+import ChipFase from '../ChipFase'
 import { useAvisos } from '../avisos'
 import Avatar from '../Avatar'
 import { useUsuarioAtualId, usuarioAtual, visitantesVisiveis } from '../acesso'
 
-// Filtros por ETAPA da jornada (o modelo mental do fluxo), não por status técnico.
-// `cor` = bolinha da pílula (a mesma cor da etapa na Jornada e no Painel).
-const GRUPOS: { id: string; rotulo: string; cor?: string; statuses?: Status[]; soCuidado?: boolean; soParados?: boolean }[] = [
+// Filtros pelas FASES da jornada (fases.ts) — os mesmos nomes da Jornada, da ficha e do
+// Fluxo. `cor` = bolinha da pílula (a mesma cor da fase em todas as telas).
+const DIAS_SEM_CONTATO_ALERTA = 7
+const GRUPOS: { id: string; rotulo: string; cor?: string; fases?: Fase[]; soCuidado?: boolean; soSemContato?: boolean }[] = [
   { id: 'todos', rotulo: 'Todos' },
-  { id: 'consolidacao', rotulo: 'Em consolidação', cor: STATUS_COR.em_contato, statuses: ['novo', 'em_contato', 'aguardando_resposta'] },
-  { id: 'lider', rotulo: 'Com o líder', cor: STATUS_COR.encaminhado_lider, statuses: ['encaminhado_lider', 'visitou'] },
-  { id: 'acompanhando', rotulo: 'Acompanhando', cor: STATUS_COR.transferido, statuses: ['transferido'] },
-  { id: 'batismo', rotulo: 'Batismo', cor: STATUS_COR.batismo, statuses: ['batismo'] },
-  { id: 'integrados', rotulo: 'Membros', cor: STATUS_COR.integrado, statuses: ['integrado'] },
-  { id: 'parados', rotulo: 'Parados', cor: STATUS_COR.em_espera, statuses: ['em_espera', 'recusou', 'encerrado'] },
-  { id: 'sem_atualizacao', rotulo: 'Sem atualização 7d+', cor: 'var(--warn)', soParados: true },
+  ...FASES_DO_CAMINHO.map((f) => ({ id: f.id, rotulo: f.nome, cor: f.cor, fases: [f.id] })),
+  { id: 'fora', rotulo: 'Fora do caminho', cor: FASES_FORA[0].cor, fases: FASES_FORA.map((f) => f.id) },
+  { id: 'sem_atualizacao', rotulo: `Sem contato ${DIAS_SEM_CONTATO_ALERTA}+ dias`, cor: 'var(--warn)', soSemContato: true },
   { id: 'cuidado', rotulo: 'Cuidado', cor: 'var(--danger)', soCuidado: true },
 ]
+// Endereços antigos (avisos, atalhos e favoritos) continuam abrindo o filtro certo
+const ALIAS_GRUPO: Record<string, string> = {
+  consolidacao: 'primeira_semana', lider: 'com_lider', acompanhando: 'com_lider', batismo: 'caminhando',
+  integrados: 'membro', parados: 'fora',
+}
 
 // Filtro inicial pelo endereço (#/visitantes?grupo=cuidado&resp=sem) — é como os
 // itens do Painel ("Para resolver hoje") abrem a lista já filtrada.
@@ -33,7 +36,8 @@ function parametroDoEndereco(nome: string): string | null {
 export default function Visitantes() {
   const s = useAppState()
   const [grupo, setGrupo] = useState(() => {
-    const g = parametroDoEndereco('grupo')
+    const bruto = parametroDoEndereco('grupo')
+    const g = bruto ? ALIAS_GRUPO[bruto] ?? bruto : null
     return GRUPOS.some((x) => x.id === g) ? (g as string) : 'todos'
   })
   const [busca, setBusca] = useState('')
@@ -55,19 +59,19 @@ export default function Visitantes() {
   // ficha já mostra "sem responsável" nesses casos; o filtro tem de bater.
   const passaConsolidador = (v: Visitante) =>
     consolidador === '' || (consolidador === 'sem' ? semResponsavel(s, v) : v.responsavelId === consolidador)
-  const contaGrupo = (gr: typeof GRUPOS[number]) =>
-    base.filter((v) => {
-      if (!passaConsolidador(v)) return false
-      if (gr.soCuidado) return v.flagCuidado
-      if (gr.soParados) return semAtualizacao(s, v)
-      return gr.statuses ? gr.statuses.includes(v.status) : true
-    }).length
+  // A medida única de atraso: dias sem contato registrado (fases.ts)
+  const semContato = (v: Visitante) => diasSemContatoDe(v, interacoesDe(s, v.id))
+  const atrasado = (v: Visitante) => contaDiasSemContato(v) && semContato(v) >= DIAS_SEM_CONTATO_ALERTA
+  const passaGrupo = (gr: typeof GRUPOS[number], v: Visitante) => {
+    if (gr.soCuidado) return v.flagCuidado
+    if (gr.soSemContato) return atrasado(v)
+    return gr.fases ? gr.fases.includes(faseDe(v)) : true
+  }
+  const contaGrupo = (gr: typeof GRUPOS[number]) => base.filter((v) => passaConsolidador(v) && passaGrupo(gr, v)).length
 
   const lista = base
     .filter((v) => {
-      if (g.soCuidado && !v.flagCuidado) return false
-      if (g.soParados && !semAtualizacao(s, v)) return false
-      if (g.statuses && !g.statuses.includes(v.status)) return false
+      if (!passaGrupo(g, v)) return false
       if (!passaConsolidador(v)) return false
       if (busca && !normalizarTexto(v.nome).includes(normalizarTexto(busca)) && !v.whatsapp.includes(busca)) return false
       return true
@@ -79,10 +83,10 @@ export default function Visitantes() {
   return (
     <div className="vis">
       <h1 className="titulo-pagina">Visitantes</h1>
-      <p className="subtitulo">Cada pessoa em uma etapa da jornada — e o que fazer com ela agora.</p>
+      <p className="subtitulo">Cada pessoa em uma fase da jornada — e o que fazer com ela agora.</p>
 
       {/* Filtros por etapa da jornada */}
-      <div className="pilulas" role="tablist" aria-label="Filtrar por etapa">
+      <div className="pilulas" role="tablist" aria-label="Filtrar por fase">
         {GRUPOS.map((gr) => {
           const n = contaGrupo(gr)
           if (gr.id !== 'todos' && n === 0) return null
@@ -124,18 +128,17 @@ export default function Visitantes() {
 
       <div className="card vis-lista">
         <div className="vis-cab" aria-hidden>
-          <span /><span>Visitante</span><span>Etapa</span><span>Próxima ação</span><span>Sem retorno</span><span />
+          <span /><span>Visitante</span><span>Fase</span><span>Próxima ação</span><span>Sem contato</span><span />
         </div>
         {lista.length === 0 ? (
           <div className="painel-vazio">
-            {busca ? 'Ninguém encontrado com essa busca.' : `Nenhum visitante ${grupo === 'todos' ? 'cadastrado ainda' : 'nesta etapa'}.`}
+            {busca ? 'Ninguém encontrado com essa busca.' : `Nenhum visitante ${grupo === 'todos' ? 'cadastrado ainda' : 'neste filtro'}.`}
           </div>
         ) : (
           lista.map((v) => {
             const acao = proximaAcao(s, v)
-            const dias = diasDesde(ultimaRespostaOuCadastro(s, v))
-            const mostraDias = ['em_contato', 'aguardando_resposta', 'em_espera'].includes(v.status)
-            const parado = semAtualizacao(s, v)
+            const dias = semContato(v)
+            const mostraDias = contaDiasSemContato(v)
             const resp = semResponsavel(s, v) ? undefined : usuarioPorId(s, v.responsavelId)
             return (
               <div
@@ -162,17 +165,14 @@ export default function Visitantes() {
                   </span>
                 </div>
                 <div className="vis-etapa">
-                  <span className="chip-etapa" style={estiloStatus(v.status)} title={rotuloStatus(v.status)}>{rotuloStatus(v.status)}</span>
+                  <ChipFase v={v} />
                 </div>
                 <div className={`vis-acao ${acao.urgente ? 'painel-urgente' : ''}`}>
-                  {parado && (
-                    <span className="vis-parado"><IcoRelogio size={13} /> {diasSemAtualizacao(s, v)} dias sem atualização</span>
-                  )}
                   {acao.titulo}
                 </div>
                 <div className="vis-dias">
                   {mostraDias ? (
-                    <span className={dias >= 14 ? 'painel-chip painel-chip-crit' : dias >= 10 ? 'painel-chip painel-chip-warn' : 'vis-dias-n'}>
+                    <span className={dias >= 14 ? 'painel-chip painel-chip-crit' : dias >= DIAS_SEM_CONTATO_ALERTA ? 'painel-chip painel-chip-warn' : 'vis-dias-n'} title={`${dias} dias sem contato registrado`}>
                       {dias}d
                     </span>
                   ) : <span className="vis-dias-n">—</span>}

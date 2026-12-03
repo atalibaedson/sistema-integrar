@@ -213,7 +213,7 @@
     <span><b>Igreja Família Extraordinária</b><small>Integração de visitantes</small></span>
   </div>
   <div class="capa-meio">
-    <div class="capa-tipo">Manual do usuário · versão 2.14</div>
+    <div class="capa-tipo">Manual do usuário · versão 2.15</div>
     <h1>Integração de Visitantes</h1>
     <p class="capa-sub">O guia completo, passo a passo, para quem vai usar o sistema pela primeira vez — do primeiro acesso ao acompanhamento de cada pessoa até a recepção como membro.</p>
     <div class="capa-trilha"><span>Visitou</span><i>›</i><span>Contato</span><i>›</i><span>Conexão</span><i>›</i><span class="fim">Família</span></div>
@@ -247,7 +247,7 @@
     <a href="#c13"><span>13</span><span>Tema escuro, troca de igreja e sair da conta</span></a>
   </div>
   <div class="sum-parte"><b>Parte 4 · O acompanhamento, passo a passo</b>
-    <a href="#c14"><span>14</span><span>A jornada do visitante em 7 passos</span></a>
+    <a href="#c14"><span>14</span><span>A jornada do visitante em 5 fases</span></a>
     <a href="#c15"><span>15</span><span>Cadastrar um visitante no culto</span></a>
     <a href="#c16"><span>16</span><span>O visitante se cadastra sozinho (QR code)</span></a>
     <a href="#c17"><span>17</span><span>Encontrar uma pessoa: a lista de Visitantes</span></a>
@@ -317,9 +317,10 @@
   <table>
     <thead><tr><th>Palavra</th><th>O que significa</th></tr></thead>
     <tr><td>Visitante</td><td>A pessoa que visitou a igreja e está sendo acompanhada.</td></tr>
-    <tr><td>Ficha</td><td>A página de cada visitante, com os dados, a etapa atual e o histórico de contatos.</td></tr>
-    <tr><td>Jornada</td><td>O caminho do visitante em 7 passos, do cadastro até virar membro (capítulo 14).</td></tr>
-    <tr><td>Etapa</td><td>Em que ponto da jornada a pessoa está agora (ex.: <span class="chip chip-cinza">Em contato</span>).</td></tr>
+    <tr><td>Ficha</td><td>A página de cada visitante, com os dados, a fase atual e o histórico de contatos.</td></tr>
+    <tr><td>Jornada</td><td>O caminho do visitante em 5 fases, da chegada até virar membro (capítulo 14).</td></tr>
+    <tr><td>Fase</td><td>Em que ponto da jornada a pessoa está agora (ex.: <span class="chip chip-cinza">Primeira semana</span>). É o mesmo nome no Painel, na lista, no quadro e na ficha.</td></tr>
+    <tr><td>Sem contato</td><td>Quantos dias se passaram desde o último contato registrado (ou desde o cadastro). É a medida de atraso das listas.</td></tr>
     <tr><td>Conexão</td><td>O grupo pequeno que se reúne nas casas (pode ter outro nome na sua igreja).</td></tr>
     <tr><td>Responsável</td><td>A pessoa da equipe que cuida do visitante na primeira fase (o integrador).</td></tr>
     <tr><td>Registrar o contato</td><td>Anotar no sistema como foi a conversa com o visitante. É o gesto mais importante do dia a dia.</td></tr>
@@ -455,32 +456,34 @@
   <h3><span class="cap-num">10</span>No computador</h3>
   <figure><div class="moldura">
     <img src="img/d-painel.jpg" alt="Painel no computador">
-    <span class="mk" style="left:15.5%;top:21%">1</span>
-    <span class="mk" style="left:16.6%;top:3%">2</span>
-    <span class="mk" style="left:66.2%;top:2.9%">3</span>
-    <span class="mk" style="left:82.6%;top:7.2%">4</span>
-    <span class="mk" style="left:93%;top:7.2%">5</span>
-    <span class="mk" style="left:16.6%;top:8.4%">6</span>
-    <span class="mk" style="left:16.6%;top:35%">7</span>
-    <span class="mk" style="left:16.6%;top:55.9%">8</span>
-    <span class="mk" style="left:16.6%;top:87.8%">9</span>
-    <span class="mk" style="left:64%;top:8.4%">10</span>
-    <span class="mk" style="left:64%;top:17.3%">11</span>
-    <span class="mk" style="left:3.3%;top:91.2%">12</span>
+    <span class="mk" style="left:20%;top:22.1%">1</span>
+    <span class="mk" style="left:7.4%;top:57.1%">2</span>
+    <span class="mk" style="left:21.2%;top:3.7%">3</span>
+    <span class="mk" style="left:62.1%;top:4.8%">4</span>
+    <span class="mk" style="left:77.7%;top:7.2%">5</span>
+    <span class="mk" style="left:86.7%;top:7.5%">6</span>
+    <span class="mk" style="left:21.2%;top:14.7%">7</span>
+    <span class="mk" style="left:53.3%;top:46.7%">8</span>
+    <span class="mk" style="left:65%;top:71.9%">9</span>
+    <span class="mk" style="left:21.2%;top:96.9%">10</span>
+    <span class="mk" style="left:68.3%;top:15%">11</span>
+    <span class="mk" style="left:68.3%;top:27.7%">12</span>
+    <span class="mk" style="left:2.5%;top:89%">13</span>
   </div><figcaption>O Painel, a primeira tela depois de entrar. As imagens foram feitas no modo de demonstração (dados fictícios), por isso a etiqueta diz “Somente neste aparelho”; no seu sistema aparece “Sincronizado”.</figcaption></figure>
   <ul class="legenda">
-    <li><span>1</span><span><b>Menu lateral.</b> Leva a cada área do sistema, separada em Acompanhamento, Gestão e Igreja. Você só vê as áreas da sua função. O número vermelho indica pendências.</span></li>
-    <li><span>2</span><span><b>Saudação e data.</b> Confirma que você entrou com a sua conta.</span></li>
-    <li><span>3</span><span><b>Aviso de sincronização.</b> Mostra se tudo está salvo (capítulo 12).</span></li>
-    <li><span>4</span><span><b>O sino.</b> A quantidade de avisos para você (capítulo 25).</span></li>
-    <li><span>5</span><span><b>Tema e Novo visitante.</b> A lua alterna para o tema escuro; o botão azul abre o cadastro de visitante de qualquer tela.</span></li>
-    <li><span>6</span><span><b>Precisa de atenção.</b> Os primeiros avisos para você. Só aparece quando há algo pendente.</span></li>
-    <li><span>7</span><span><b>Jornada.</b> Quantas pessoas estão em cada etapa.</span></li>
-    <li><span>8</span><span><b>Para resolver hoje.</b> As pendências mais importantes; toque em uma para ver a lista já filtrada.</span></li>
-    <li><span>9</span><span><b>Ações de hoje.</b> Quem precisa de contato agora, com o botão de enviar a mensagem pronta.</span></li>
-    <li><span>10</span><span><b>Cuidado pastoral.</b> Pessoas sinalizadas com cuidado/crise (só para quem tem permissão).</span></li>
+    <li><span>1</span><span><b>Menu lateral.</b> À vista ficam só as áreas que a sua função usa no dia a dia. O número vermelho indica pendências.</span></li>
+    <li><span>2</span><span><b>Mais.</b> Toque para abrir as outras áreas: Sem conexão, Auditoria, Fluxo do visitante, Meu cadastro e Ajuda. O Painel do líder fica aqui para quem não é líder, e Aprovações quando não há pedido esperando. O sistema lembra se você deixou aberto.</span></li>
+    <li><span>3</span><span><b>Saudação e data.</b> Confirma que você entrou com a sua conta.</span></li>
+    <li><span>4</span><span><b>Aviso de sincronização.</b> Mostra se tudo está salvo (capítulo 12).</span></li>
+    <li><span>5</span><span><b>O sino.</b> A quantidade de avisos para você (capítulo 25).</span></li>
+    <li><span>6</span><span><b>Tema e Novo visitante.</b> A lua alterna para o tema escuro; o botão azul abre o cadastro de visitante de qualquer tela.</span></li>
+    <li><span>7</span><span><b>O que fazer agora.</b> Uma lista só, do mais urgente para o menos: contas para aprovar, avisos da equipe e as pessoas que precisam de você. Cada pessoa aparece uma vez, com a ação mais importante.</span></li>
+    <li><span>8</span><span><b>Escalado.</b> O aviso subiu para o líder acima ou para a Gestão (capítulo 25). Nas outras linhas, a etiqueta mostra a fase da pessoa.</span></li>
+    <li><span>9</span><span><b>Enviar.</b> Abre o WhatsApp da pessoa com a mensagem pronta. Toque no nome para abrir a ficha.</span></li>
+    <li><span>10</span><span><b>Fases da jornada.</b> Quantas pessoas há em cada uma das 5 fases (capítulo 14); toque em uma para ver a lista.</span></li>
     <li><span>11</span><span><b>Chegaram esta semana.</b> Os cadastros mais recentes.</span></li>
-    <li><span>12</span><span><b>Você.</b> Seu nome e funções, o botão de sair e a versão do sistema.</span></li>
+    <li><span>12</span><span><b>Batismo.</b> Quantas pessoas caminham para o batismo e a próxima data marcada.</span></li>
+    <li><span>13</span><span><b>Você.</b> Seu nome e funções, o botão de sair e a versão do sistema.</span></li>
   </ul>
 </section>
 
@@ -494,13 +497,13 @@
   <table>
     <thead><tr><th>Botão</th><th>Para que serve</th></tr></thead>
     <tr><td>Painel</td><td>A tela inicial com o resumo do dia. A bolinha vermelha indica pendências.</td></tr>
-    <tr><td>Jornada</td><td>O quadro com as pessoas separadas por etapa.</td></tr>
+    <tr><td>Jornada</td><td>O quadro com as pessoas separadas por fase.</td></tr>
     <tr><td>+ Novo (centro)</td><td>Cadastrar um visitante. É o botão grande e redondo do meio.</td></tr>
     <tr><td>Visitantes</td><td>A lista de todas as pessoas que você acompanha.</td></tr>
-    <tr><td>Mais</td><td>As demais áreas (<b>Avisos</b>, Painel do líder, Relatórios, Equipe, Aprovações, Auditoria, Configurações e Ajuda) e o botão <b>Sair da conta</b>.</td></tr>
+    <tr><td>Mais</td><td>As demais áreas (<b>Avisos</b>, Painel do líder, Equipe, Aprovações, Relatórios, Configurações, Sem conexão, Auditoria, Fluxo do visitante, Meu cadastro e Ajuda, conforme a sua função) e o botão <b>Sair da conta</b>.</td></tr>
   </table>
   <p>No topo, o <b>sino</b> mostra quantos avisos você tem (capítulo 25).</p>
-  <p>No celular, o Painel mostra primeiro o que é mais urgente: os avisos (“Precisa de atenção”), o cuidado pastoral, depois “Para resolver hoje” e a jornada.</p>
+  <p>No celular, o Painel começa pela lista <b>O que fazer agora</b>: o botão verde ao lado da pessoa abre o WhatsApp com a mensagem pronta. Mais abaixo vêm as fases da jornada, os atalhos e quem chegou esta semana.</p>
 </section>
 
 <section class="capitulo" id="c12">
@@ -532,26 +535,25 @@
 
 <section class="capitulo" id="c14">
   <div class="nao-quebra">
-  <h3><span class="cap-num">14</span>A jornada do visitante em 7 passos</h3>
-  <p class="lead">Todo visitante percorre o mesmo caminho. Na ficha, o sistema mostra em qual passo a pessoa está e o que fazer agora. <b>Você não precisa decorar nada.</b></p>
+  <h3><span class="cap-num">14</span>A jornada do visitante em 5 fases</h3>
+  <p class="lead">Todo visitante percorre o mesmo caminho, em <b>5 fases</b>. Os nomes são os mesmos em todas as telas: no Painel, na lista de Visitantes, no quadro da Jornada e na ficha. Na ficha, o sistema mostra a fase, <b>de quem é a vez</b> e o que fazer agora. <b>Você não precisa decorar nada.</b></p>
   </div>
   <table>
-    <thead><tr><th>Passo</th><th>O que acontece</th><th>Quem faz</th></tr></thead>
-    <tr><td><span class="num-jornada">1</span>Cadastro</td><td>A pessoa é cadastrada no culto ou se cadastra pelo QR code.</td><td>Acolhedor ou o próprio visitante</td></tr>
-    <tr><td><span class="num-jornada">2</span>1ª semana</td><td>Três contatos pelo WhatsApp: a acolhida, o convite para o grupo e o convite para a celebração. Não há dia fixo: a ficha mostra até quando fazer o próximo contato, e o texto vem pronto.</td><td>Integrador pós-culto</td></tr>
-    <tr><td><span class="num-jornada">3</span>Entrega</td><td>A pessoa aceitou conhecer o grupo e o grupo dela foi escolhido: o contato passa ao líder, que fala com ela <b>antes</b> da visita.</td><td>Integrador → Líder</td></tr>
-    <tr><td><span class="num-jornada">4</span>Visita</td><td>O líder recebe a pessoa no grupo pela primeira vez.</td><td>Líder</td></tr>
-    <tr><td><span class="num-jornada">5</span>Líder assume</td><td>O líder confirma que assumiu o acompanhamento e registra quando a pessoa começou a frequentar.</td><td>Líder</td></tr>
-    <tr><td><span class="num-jornada">6</span>Batismo</td><td>Para quem ainda não é batizado. Quem já é batizado pula este passo.</td><td>Líder e Pastores</td></tr>
-    <tr><td><span class="num-jornada">7</span>Membro</td><td>A pessoa é recebida como membro: a jornada está concluída.</td><td>Líder e Pastores</td></tr>
+    <thead><tr><th>Fase</th><th>O que acontece</th><th>Quem faz</th></tr></thead>
+    <tr><td><span class="num-jornada">1</span>Chegou</td><td>A pessoa foi cadastrada no culto ou pelo QR code e espera o 1º contato.</td><td>Acolhedor ou o próprio visitante</td></tr>
+    <tr><td><span class="num-jornada">2</span>Primeira semana</td><td>Três contatos pelo WhatsApp: a acolhida, o convite para o grupo e o convite para a celebração. Não há dia fixo: a ficha mostra até quando fazer o próximo contato, e o texto vem pronto.</td><td>Integrador pós-culto</td></tr>
+    <tr><td><span class="num-jornada">3</span>Com o líder</td><td>A pessoa aceitou conhecer o grupo. Três marcos: o líder fala com ela <b>antes</b> da visita, a <b>visita</b> ao grupo e o líder <b>assume</b> o acompanhamento.</td><td>Integrador → Líder</td></tr>
+    <tr><td><span class="num-jornada">4</span>Caminhando</td><td>A caminho do batismo. Quem já é batizado pula esta fase.</td><td>Líder e Pastores</td></tr>
+    <tr><td><span class="num-jornada">5</span>Membro</td><td>A pessoa é recebida como membro: a jornada está concluída.</td><td>Líder e Pastores</td></tr>
   </table>
-  <div class="caixa dica"><b>Quer ver o caminho desenhado?</b><p>Abra <b>Fluxo do visitante</b> (menu <b>Igreja</b>; no celular, em <b>Mais</b>): o desenho do caminho e a explicação de cada passo, com os nomes e prazos da sua igreja. O botão <span class="bt">Baixar em PDF</span> gera o arquivo para imprimir ou enviar.</p></div>
-  <div class="caixa dica"><b>O sistema avança sozinho.</b><p>Ao registrar um contato ou tocar no botão do passo, a etapa muda automaticamente, e o sistema mostra a confirmação, por exemplo: <i>“Beatriz avançou: Em contato → Encaminhado ao líder”</i>.</p></div>
-  <h4>Situações fora do caminho</h4>
+  <p>Ao lado do nome da fase, a etiqueta pode trazer a <b>situação exata</b>, por exemplo <span class="chip chip-cinza">Com o líder · antes da visita</span> ou <span class="chip chip-cinza">Chegou · falta o 1º contato</span>.</p>
+  <div class="caixa dica"><b>Quer ver o caminho desenhado?</b><p>Abra <b>Fluxo do visitante</b> (no computador, em <b>Mais</b>, no menu lateral; no celular, em <b>Mais</b>): o desenho do caminho e a explicação de cada passo, com os nomes e prazos da sua igreja. O botão <span class="bt">Baixar em PDF</span> gera o arquivo para imprimir ou enviar.</p></div>
+  <div class="caixa dica"><b>O sistema avança sozinho.</b><p>Ao registrar um contato ou tocar no botão do passo, a fase muda automaticamente, e o sistema mostra a confirmação, por exemplo: <i>“Beatriz avançou: Em contato → Encaminhado ao líder”</i>.</p></div>
+  <h4>Fora do caminho</h4>
   <table>
-    <thead><tr><th>Etapa</th><th>Quando acontece</th></tr></thead>
-    <tr><td><span class="chip chip-cinza">Em espera</span></td><td>A pessoa ficou <b>14 dias sem responder</b> (prazo ajustável pela Gestão) ou marcou no cadastro que <b>não quer receber contato</b>. Envie apenas informativos; se ela responder ou voltar à igreja, o fluxo recomeça.</td></tr>
-    <tr><td><span class="chip chip-crit">Recusou</span></td><td>A pessoa pediu para não ser mais contatada. Os contatos param, com gentileza. Se um dia ela voltar a responder, registre e o caminho reabre.</td></tr>
+    <thead><tr><th>Situação</th><th>Quando acontece</th></tr></thead>
+    <tr><td><span class="chip chip-cinza">Pausado</span></td><td>A pessoa ficou <b>14 dias sem responder</b> (prazo ajustável pela Gestão), ou o líder ainda não assumiu e o motivo foi anotado. Envie apenas informativos; se ela responder ou voltar à igreja, o fluxo recomeça.</td></tr>
+    <tr><td><span class="chip chip-cinza">Não quer contato</span></td><td>A pessoa marcou no cadastro que não quer ser contatada, ou pediu depois para parar. Os contatos param, com gentileza. Se um dia ela voltar a responder ou voltar à igreja, registre e o caminho reabre.</td></tr>
     <tr><td><span class="chip chip-cinza">Encerrado</span></td><td>Cadastro sem WhatsApp válido, ou visitante de passagem (de outra cidade).</td></tr>
   </table>
 </section>
@@ -559,25 +561,24 @@
 <section class="capitulo" id="c15">
   <h3><span class="cap-num">15</span>Cadastrar um visitante no culto</h3>
   <div class="lado-a-lado">
-    <figure class="celular"><div class="moldura"><img src="img/m-novo.jpg" alt="Cadastro de novo visitante"></div><figcaption>Novo visitante no celular.</figcaption></figure>
+    <figure class="celular"><div class="moldura"><img src="img/m-novo.jpg" alt="Cadastro de novo visitante"></div><figcaption>Novo visitante no celular: o essencial primeiro; o resto em “Mais dados”.</figcaption></figure>
     <div>
       <ol class="passos">
         <li>Toque no botão <b>+ Novo</b> (centro da barra de baixo) ou em <span class="bt">+ Novo visitante</span> no computador.</li>
-        <li><b>Dados da pessoa:</b> preencha <b>Nome</b> e <b>WhatsApp</b>, os únicos obrigatórios. Data de nascimento, e-mail e estado civil ajudam no acompanhamento.</li>
-        <li><b>Onde mora:</b> digite o <b>CEP</b>, e o endereço, o bairro e a cidade se preenchem sozinhos. O bairro é usado para sugerir o grupo mais próximo.</li>
-        <li><b>Sobre a visita:</b> escolha o culto em que a pessoa veio, se é a primeira vez, como conheceu a igreja e se quer participar de um grupo. Toque nas opções em formato de pílula, sem digitar.</li>
-        <li><b>Caminhada de fé</b> e <b>Contato e oração:</b> se ela é membro de outra igreja, se já é batizada, se quer ser contatada (e em que horário) e o pedido de oração.</li>
-        <li><b>Sinalizações:</b> marque se é <b>menor de idade</b> (o contato será com o responsável) ou se é <b>de outra cidade / de passagem</b>.</li>
-        <li>Explique à pessoa que os dados são usados só para o acompanhamento, marque a <b>autorização</b> e toque em <span class="bt">Cadastrar visitante</span>.</li>
+        <li><b>O essencial:</b> preencha <b>Nome</b> e <b>WhatsApp</b>, os únicos obrigatórios.</li>
+        <li><b>Em qual culto?</b> O culto mais recente já vem escolhido. Se a pessoa veio em outro, escolha na lista ou toque em <b>Outro culto ou data…</b>.</li>
+        <li><b>Quer que alguém da equipe entre em contato?</b> Toque em Sim ou Não.</li>
+        <li>Explique à pessoa que os dados são usados só para o acompanhamento, marque a <b>autorização</b> e toque em <span class="bt">Cadastrar visitante</span>. Pronto: na porta do culto, isso basta.</li>
+        <li><b>Tem tempo?</b> Toque em <b>Mais dados (opcional)</b> para preencher na hora o resto: nascimento, e-mail e estado civil; o <b>CEP</b> (o endereço, o bairro e a cidade se preenchem sozinhos, e o bairro ajuda a sugerir o grupo mais próximo); como conheceu a igreja e se quer participar de um grupo; a caminhada de fé; o horário para contato e o pedido de oração; e as sinalizações <b>menor de idade</b> (o contato será com o responsável) e <b>de outra cidade / de passagem</b>. Tudo isso também pode ser completado depois, na ficha.</li>
       </ol>
     </div>
   </div>
   <div class="caixa atencao"><b>Aviso amarelo de “Já existe um cadastro”?</b><p>Ao digitar o WhatsApp ou o e-mail, o sistema confere se a pessoa já está cadastrada. Se for a mesma pessoa, toque em <b>Abrir a ficha existente</b>. Se cadastrar assim mesmo, <b>não nasce outra ficha</b>: o sistema anota na ficha que já existe que a pessoa voltou à igreja (veja “Quando o visitante volta”, abaixo).</p></div>
-  <div class="caixa dica"><b>Quando o visitante volta.</b><p>Se alguém que já tem ficha se cadastra de novo, pela equipe ou pelo QR code, o sistema anota <b>“voltou à igreja”</b> na ficha original e avisa o responsável: é a melhor hora para um contato. Se a pessoa estava <span class="chip chip-cinza">Em espera</span> ou tinha <span class="chip chip-crit">Recusado</span>, o acompanhamento recomeça sozinho.</p></div>
+  <div class="caixa dica"><b>Quando o visitante volta.</b><p>Se alguém que já tem ficha se cadastra de novo, pela equipe ou pelo QR code, o sistema anota <b>“voltou à igreja”</b> na ficha original e avisa o responsável: é a melhor hora para um contato. Se a pessoa estava <span class="chip chip-cinza">Pausado</span> ou <span class="chip chip-cinza">Não quer contato</span>, o acompanhamento recomeça sozinho.</p></div>
   <div class="caixa dica"><b>Quem fica responsável?</b><p>Se quem cadastra é integrador ou da Gestão, a ficha fica com essa pessoa. Se não (um pastor ou acolhedor, por exemplo), vai para o integrador com <b>menos visitantes</b> em acompanhamento. O <b>pedido de oração</b> vira aviso para o responsável durante a semana.</p></div>
   <div class="caixa dica"><b>“Já estou visitando uma Conexão.”</b><p>Quem marca essa opção não precisa da sequência de convites. Na ficha aparece o atalho <b>“… disse que já visita uma Conexão”</b>: escolha qual e toque em <span class="bt">Passar ao líder</span>.</p></div>
-  <div class="caixa dica"><b>“Não quero receber contato.”</b><p>Se a pessoa marcar que não quer ser contatada, a ficha já nasce <span class="chip chip-cinza">Em espera</span>: ninguém é cobrado por contatos, e a ficha mostra o aviso para mandar apenas informativos.</p></div>
-  <div class="caixa dica"><b>Sugestão de grupo.</b><p>Com o bairro e o estado civil preenchidos, aparece uma caixa azul com o grupo sugerido (por proximidade e perfil). A escolha final é feita depois, na ficha.</p></div>
+  <div class="caixa dica"><b>“Não quero receber contato.”</b><p>Se a pessoa marcar que não quer ser contatada, a ficha já nasce <span class="chip chip-cinza">Não quer contato</span>: ninguém é cobrado por contatos, e a ficha mostra o aviso para mandar apenas informativos.</p></div>
+  <div class="caixa dica"><b>Sugestão de grupo.</b><p>Em <b>Mais dados</b>, com o bairro e o estado civil preenchidos, aparece uma caixa azul com o grupo sugerido (por proximidade e perfil). A escolha final é feita depois, na ficha.</p></div>
   <p>Depois de cadastrar, você é levado direto para a ficha da pessoa. Se você é <b>Acolhedor</b>, aparece a confirmação “foi cadastrado(a)!” e o formulário fica limpo para o próximo visitante.</p>
 </section>
 
@@ -602,9 +603,9 @@
 <section class="capitulo" id="c17">
   <h3><span class="cap-num">17</span>Encontrar uma pessoa: a lista de Visitantes</h3>
   <figure><div class="moldura"><img src="img/d-visitantes.jpg" alt="Lista de visitantes"></div><figcaption>A lista de Visitantes no computador.</figcaption></figure>
-  <p>Toque em <b>Visitantes</b> no menu. Cada linha mostra a pessoa, o WhatsApp, o responsável, a etapa (etiqueta colorida) e a <b>próxima ação</b>, ou seja, o que precisa ser feito agora.</p>
+  <p>Toque em <b>Visitantes</b> no menu. Cada linha mostra a pessoa, o WhatsApp, o responsável, a <b>fase</b> (etiqueta colorida), a <b>próxima ação</b> (o que precisa ser feito agora) e há quantos dias ela está <b>sem contato</b>.</p>
   <ol class="passos">
-    <li><b>Filtre pela etapa</b> tocando nas pílulas do topo: Em consolidação, Com o líder, Acompanhando, Batismo, Membros, Parados, Sem atualização 7d+ e Cuidado. O número ao lado mostra quantas pessoas há em cada uma.</li>
+    <li><b>Filtre pela fase</b> tocando nas pílulas do topo: Chegou, Primeira semana, Com o líder, Caminhando e Membro. Há também <b>Fora do caminho</b> (pausados, quem não quer contato e encerrados), <b>Sem contato 7+ dias</b> e <b>Cuidado</b>. O número ao lado mostra quantas pessoas há em cada uma.</li>
     <li><b>Busque</b> pelo nome ou pelo número de WhatsApp no campo de busca.</li>
     <li><b>Filtre por responsável</b> no seletor “Todos os consolidadores”. A opção “Sem responsável” mostra quem ainda precisa ser distribuído.</li>
     <li><b>Toque na pessoa</b> para abrir a ficha, ou no botão verde para abrir o WhatsApp dela.</li>
@@ -612,7 +613,7 @@
   <table>
     <thead><tr><th>Sinal na lista</th><th>Significado</th></tr></thead>
     <tr><td><span style="color:var(--danger)">Texto vermelho</span></td><td>A próxima ação é urgente (ex.: fazer o 1º contato).</td></tr>
-    <tr><td><span style="color:var(--warn)">“X dias sem atualização”</span></td><td>Ninguém registrou nada sobre essa pessoa há 7 dias ou mais.</td></tr>
+    <tr><td>Sem contato: <span class="chip chip-warn">8d</span></td><td>Dias desde o último contato registrado (ou desde o cadastro). Fica amarelo a partir de 7 dias e vermelho a partir de 14. Depois que o líder assume, a conta para (aparece “—”): o líder acompanha no ritmo do grupo.</td></tr>
     <tr><td><span style="color:var(--warn)">“sem responsável”</span></td><td>Ninguém foi designado para cuidar da pessoa ainda.</td></tr>
     <tr><td><span class="chip chip-crit">cuidado</span></td><td>Pessoa sinalizada com cuidado/crise.</td></tr>
     <tr><td><span class="chip chip-warn">menor</span></td><td>Menor de idade: o contato é feito com o responsável.</td></tr>
@@ -624,26 +625,27 @@
   <h3><span class="cap-num">18</span>A ficha do visitante</h3>
   <figure><div class="moldura">
     <img src="img/d-ficha.jpg" alt="Ficha do visitante">
-    <span class="mk" style="left:18.4%;top:17%">1</span>
-    <span class="mk" style="left:18.4%;top:44%">2</span>
-    <span class="mk" style="left:18.4%;top:58.3%">3</span>
-    <span class="mk" style="left:42.8%;top:23%">4</span>
-    <span class="mk" style="left:42.8%;top:33%">5</span>
-    <span class="mk" style="left:42.8%;top:44.6%">6</span>
-    <span class="mk" style="left:42.8%;top:52.2%">7</span>
-    <span class="mk" style="left:42.8%;top:68%">8</span>
+    <span class="mk" style="left:23.2%;top:22.7%">1</span>
+    <span class="mk" style="left:23.2%;top:56%">2</span>
+    <span class="mk" style="left:23.2%;top:70.3%">3</span>
+    <span class="mk" style="left:52.3%;top:20%">4</span>
+    <span class="mk" style="left:52.3%;top:40%">5</span>
+    <span class="mk" style="left:53.9%;top:51.2%">6</span>
+    <span class="mk" style="left:55.2%;top:72%">7</span>
+    <span class="mk" style="left:55.2%;top:81.7%">8</span>
   </div><figcaption>A ficha no computador: à esquerda, a pessoa; à direita, o acompanhamento.</figcaption></figure>
   <ul class="legenda">
-    <li><span>1</span><span><b>A pessoa.</b> Nome, etapa atual e dados de contato: WhatsApp, grupo, responsável e o culto da 1ª visita.</span></li>
-    <li><span>2</span><span><b>WhatsApp e Sinalizar cuidado.</b> Abre a conversa no WhatsApp; o botão vermelho aciona o protocolo de cuidado (capítulo 23).</span></li>
+    <li><span>1</span><span><b>A pessoa.</b> Nome, fase atual (com a situação exata) e dados de contato: WhatsApp, grupo, responsável e o culto da 1ª visita.</span></li>
+    <li><span>2</span><span><b>WhatsApp e Sinalizar cuidado.</b> Abre a conversa no WhatsApp; o segundo botão aciona o protocolo de cuidado (capítulo 23).</span></li>
     <li><span>3</span><span><b>Quem acompanha.</b> Troque o responsável e o grupo designado. Em <b>Dados completos</b> ficam todos os dados cadastrais.</span></li>
-    <li><span>4</span><span><b>Marcos da jornada.</b> Os 7 passos: verde = concluído; contorno azul = passo atual.</span></li>
-    <li><span>5</span><span><b>O passo atual.</b> Diz em que etapa a pessoa está (ex.: “Etapa 2 de 7”).</span></li>
-    <li><span>6</span><span><b>Mensagem pronta.</b> O texto sugerido para este momento, já com o nome da pessoa.</span></li>
-    <li><span>7</span><span><b>Botões do passo.</b> Sempre na ordem: 1) enviar, 2) registrar.</span></li>
-    <li><span>8</span><span><b>Atividade.</b> Tudo o que já aconteceu, do mais recente ao mais antigo.</span></li>
+    <li><span>4</span><span><b>Agora é com · Fazer · Até.</b> De quem é a vez (o responsável da Integração ou o líder), o que fazer e até quando. Quando o prazo passa, a caixa fica vermelha e diz <b>“Atrasado desde”</b>. Os prazos são os de Configurações → Avisos.</span></li>
+    <li><span>5</span><span><b>As 5 fases.</b> Verde = concluída; contorno azul = fase atual.</span></li>
+    <li><span>6</span><span><b>O passo atual.</b> Diz em que fase a pessoa está (ex.: “Fase 2 de 5 · Primeira semana”) e os marcos dela; os já feitos ficam com ✓.</span></li>
+    <li><span>7</span><span><b>Mensagem pronta.</b> O texto sugerido para este momento, já com o nome da pessoa.</span></li>
+    <li><span>8</span><span><b>Botões do passo.</b> Sempre na ordem: 1) enviar, 2) registrar.</span></li>
   </ul>
-  <p>No celular a ficha é a mesma, em uma coluna: primeiro a pessoa, depois a jornada, a atividade e, no fim, “Quem acompanha”.</p>
+  <p>Mais abaixo fica a <b>Atividade</b>: tudo o que já aconteceu, do mais recente ao mais antigo.</p>
+  <p>No celular a ficha é a mesma, em uma coluna e mais curta no topo: o nome, a fase e os botões; logo abaixo, <b>Agora é com</b>, sem precisar rolar. Depois vêm a jornada, a atividade e, no fim, “Quem acompanha” (com os dados de contato).</p>
   <h4>Dados completos</h4>
   <p>Em <b>Dados completos</b> você edita todos os dados (contato, endereço, visita, batismo, membresia, preferências de contato e pedido de oração) e vê se há consentimento LGPD registrado. <b>As alterações são salvas automaticamente</b>, sem botão de salvar.</p>
 </section>
@@ -654,12 +656,12 @@
   <p class="lead">Este é o gesto mais importante do dia a dia: <b>falou com a pessoa, registre</b>. Leva menos de um minuto.</p>
   </div>
   <div class="lado-a-lado">
-    <figure class="celular"><div class="moldura"><img src="img/m-ficha.jpg" alt="Ficha no celular"></div><figcaption>O passo atual com os contatos da semana.</figcaption></figure>
+    <figure class="celular"><div class="moldura"><img src="img/m-ficha.jpg" alt="Ficha no celular"></div><figcaption>No topo, de quem é a vez e até quando; abaixo, os contatos da semana.</figcaption></figure>
     <div>
       <h4>Parte A · Enviar a mensagem</h4>
       <ol class="passos">
-        <li>Abra a ficha da pessoa (pelo Painel, pela lista de Visitantes ou pelas Ações de hoje).</li>
-        <li>No cartão do passo atual, veja os três contatos da semana: <b>1 Acolhida</b>, <b>2 Convite para o grupo</b> e <b>3 Convite para a celebração</b>. Os já feitos ficam com um ✓ verde. Logo abaixo, o prazo do <b>próximo contato</b> (fica vermelho quando atrasa).</li>
+        <li>Abra a ficha da pessoa (pelo <b>O que fazer agora</b> do Painel ou pela lista de Visitantes).</li>
+        <li>No cartão do passo atual, veja os três contatos da semana: <b>1 Acolhida</b>, <b>2 Convite para o grupo</b> e <b>3 Convite para a celebração</b>. Os já feitos ficam com um ✓ verde. No topo da ficha, <b>Agora é com</b> mostra até quando fazer o <b>próximo contato</b> (fica vermelho quando atrasa).</li>
         <li>Confira a <b>mensagem pronta</b>. Se houver mais de um modelo, escolha no seletor acima do texto.</li>
         <li>Toque em <span class="bt bt-whats">1. Enviar mensagem</span>. O WhatsApp abre com o texto já escrito: revise, ajuste se quiser e envie.</li>
       </ol>
@@ -674,11 +676,11 @@
     <li>Depois de conversar (ou de tentar), volte à ficha e toque em <span class="bt">2. Registrar o contato</span>.</li>
     <li>Responda à pergunta <b>“Como ela respondeu?”</b> tocando na opção que descreve a conversa (veja a tabela abaixo).</li>
     <li>Escreva em uma ou duas linhas <b>o que a pessoa disse</b>, escolha o grau de <b>abertura</b> (Alto, Médio ou Baixo) e, se houver, o <b>próximo passo combinado</b>.</li>
-    <li>Toque em <span class="bt">Salvar registro</span>. O sistema confirma e, quando for o caso, avança a etapa sozinho.</li>
+    <li>Toque em <span class="bt">Salvar registro</span>. O sistema confirma e, quando for o caso, avança a fase sozinho.</li>
   </ol>
   <table>
     <thead><tr><th>Opção</th><th>Quando escolher</th><th>O que o sistema faz</th></tr></thead>
-    <tr><td>Quer visitar o grupo!</td><td>A pessoa aceitou conhecer o grupo.</td><td>Pede o grupo que ela vai visitar (se ainda não houver) e encaminha ao líder (passo 3).</td></tr>
+    <tr><td>Quer visitar o grupo!</td><td>A pessoa aceitou conhecer o grupo.</td><td>Pede o grupo que ela vai visitar (se ainda não houver) e encaminha ao líder (fase Com o líder).</td></tr>
     <tr><td>Respondeu, a conversa continua</td><td>Conversou, mas ainda não decidiu.</td><td>Registra e segue nos contatos da semana.</td></tr>
     <tr><td>Não respondeu</td><td>Você mandou mensagem e não teve retorno.</td><td>Registra a tentativa <b>na hora</b>, sem mais perguntas. Tente de novo no próximo contato.</td></tr>
     <tr><td>Pediu para parar</td><td>A pessoa não quer mais ser contatada.</td><td>Encerra os contatos com gentileza; a porta segue aberta.</td></tr>
@@ -690,28 +692,29 @@
 
 <section class="capitulo" id="c20">
   <h3><span class="cap-num">20</span>Entregar ao líder e confirmar a visita</h3>
-  <figure><div class="moldura"><img src="img/d-ficha-entrega.jpg" alt="Passo de entrega ao líder"></div><figcaption>Passo 3 · Entrega ao líder do grupo.</figcaption></figure>
-  <h4>Passo 3 · Entrega ao líder</h4>
+  <figure><div class="moldura"><img src="img/d-ficha-entrega.jpg" alt="Passo de entrega ao líder"></div><figcaption>Fase 3 · Com o líder: a entrega ao líder do grupo, com os três marcos da fase.</figcaption></figure>
+  <p>A fase <b>Com o líder</b> tem três marcos, mostrados no cartão: <b>o líder fala com a pessoa</b>, a <b>visita ao grupo</b> e <b>o líder assume</b>. No topo da ficha, <b>Agora é com</b> passa a mostrar o nome do líder e até quando ele deve falar com a pessoa.</p>
+  <h4>1 · Entrega ao líder</h4>
   <ol class="passos">
     <li>Quando a pessoa aceita visitar o grupo, a ficha mostra <b>“Entrega ao líder do grupo”</b>, com o nome do líder.</li>
     <li>Confira se o <b>grupo designado</b> está certo em “Quem acompanha”. Sem grupo escolhido, a ficha pede a escolha antes de encaminhar. O líder do grupo passa a ver a pessoa no Painel do líder.</li>
     <li>Toque em <span class="bt bt-whats">1. Passar contato ao líder</span>: abre o WhatsApp <b>do líder</b> com a mensagem pronta e o contato da pessoa. Revise e envie.</li>
     <li>O líder fala com a pessoa <b>antes</b> da visita, para que ela chegue esperada.</li>
   </ol>
-  <h4>Passo 4 · Visita ao grupo</h4>
+  <h4>2 · Visita ao grupo</h4>
   <p>Quando a pessoa visitar o grupo, toque em <span class="bt">2. … visitou o grupo</span>.</p>
-  <h4>Passo 5 · O líder assume</h4>
-  <p>A ficha mostra <b>“… visitou o grupo: falta o líder assumir”</b>. Depois da visita, o líder confirma que assumiu tocando em <span class="bt">O líder confirmou que assumiu</span>. Se ainda não assumiu, toque em <span class="bt bt-sec">Ainda não assumiu — aguardando</span> e escreva o motivo. A pessoa fica <span class="chip chip-cinza">Em espera</span>, com o motivo guardado no histórico.</p>
+  <h4>3 · O líder assume</h4>
+  <p>A ficha mostra <b>“… visitou o grupo: falta o líder assumir”</b>. Depois da visita, o líder confirma que assumiu tocando em <span class="bt">O líder confirmou que assumiu</span>. Se ainda não assumiu, toque em <span class="bt bt-sec">Ainda não assumiu — aguardando</span> e escreva o motivo. A pessoa fica <span class="chip chip-cinza">Pausado</span>, com o motivo guardado no histórico.</p>
   <h4>Depois: acompanhamento do líder</h4>
   <p>Daqui em diante o líder registra as novidades em <span class="bt bt-sec">Registrar contato / novidade sobre…</span>. Se a pessoa parar de frequentar, use <span class="bt bt-sec">… parou de frequentar</span>: ela volta para o acompanhamento do time de integração.</p>
 </section>
 
 <section class="capitulo" id="c21">
   <h3><span class="cap-num">21</span>Batismo e recepção como membro</h3>
-  <figure><div class="moldura"><img src="img/d-ficha-batismo.jpg" alt="Batismo e membresia"></div><figcaption>Passo 6 · Batismo, com a alternativa de receber como membro.</figcaption></figure>
+  <figure><div class="moldura"><img src="img/d-ficha-batismo.jpg" alt="Batismo e membresia"></div><figcaption>Fase 4 · Caminhando: o batismo, com a alternativa de receber como membro.</figcaption></figure>
   <h4>Se a pessoa ainda não é batizada</h4>
   <ol class="passos">
-    <li>No passo 5, toque em <span class="bt">Encaminhar … para o batismo</span>.</li>
+    <li>Depois que o líder assume, toque em <span class="bt">Encaminhar … para o batismo</span>. A pessoa passa para a fase <b>Caminhando</b>.</li>
     <li>Depois do batismo, escolha a <b>data do batismo</b> (as datas marcadas pela igreja aparecem na lista) e toque em <span class="bt">Batizado(a)!</span>.</li>
     <li>Se a pessoa adiar, use <span class="bt bt-sec">Adiou o batismo</span>: ela volta ao acompanhamento do líder.</li>
   </ol>
@@ -726,15 +729,15 @@
     <li>Marque a confirmação de frequência.</li>
     <li>Escolha a <b>data da recepção como membro</b> e toque em <span class="bt">Concluir: virou membro!</span>.</li>
   </ol>
-  <div class="caixa dica"><b>Já chegou batizada?</b><p>Quem já é batizado não passa pelo batismo de novo: vai direto de “Líder assume” para “Membro”. Se o tempo mínimo ainda não foi atingido, é possível receber <b>como exceção</b>, e isso fica registrado no histórico.</p></div>
+  <div class="caixa dica"><b>Já chegou batizada?</b><p>Quem já é batizado não passa pelo batismo de novo: vai direto de “Com o líder” para “Membro”. Se o tempo mínimo ainda não foi atingido, é possível receber <b>como exceção</b>, e isso fica registrado no histórico.</p></div>
 </section>
 
 <section class="capitulo" id="c22">
   <h3><span class="cap-num">22</span>Corrigir um engano</h3>
   <table>
     <thead><tr><th>Situação</th><th>Como corrigir</th></tr></thead>
-    <tr><td>Avancei a etapa sem querer</td><td>No fim do cartão da jornada, toque em <span class="bt bt-sec">Voltar para a etapa anterior</span>.</td></tr>
-    <tr><td>A etapa está errada</td><td>Abra <b>Dados completos</b> → seção <b>Acompanhamento</b> → <b>Marcou errado?</b> → <span class="bt bt-sec">Corrigir para outro status…</span>.</td></tr>
+    <tr><td>Avancei a fase sem querer</td><td>No fim do cartão da jornada, toque em <span class="bt bt-sec">Voltar para a etapa anterior</span>.</td></tr>
+    <tr><td>A fase está errada</td><td>Abra <b>Dados completos</b> → seção <b>Acompanhamento</b> → <b>Marcou errado?</b> → <span class="bt bt-sec">Corrigir para outro status…</span>.</td></tr>
     <tr><td>Responsável ou grupo errado</td><td>Na ficha, em <b>Quem acompanha</b>, escolha a pessoa ou o grupo certo.</td></tr>
     <tr><td>Nome ou telefone com erro</td><td>Em <b>Dados completos</b>, corrija; salva sozinho.</td></tr>
     <tr><td>Cadastro em dobro</td><td>Continue usando uma das fichas e encerre a outra pela seção Acompanhamento.</td></tr>
@@ -749,7 +752,7 @@
   </div>
   <ol class="passos">
     <li>Na ficha, toque em <span class="bt bt-perigo">Sinalizar cuidado</span>, ou escolha <b>“Situação de cuidado/crise”</b> ao registrar o contato.</li>
-    <li>A ficha passa a mostrar o aviso vermelho <b>Protocolo de cuidado</b>, e a pessoa aparece em <b>Cuidado pastoral</b> no Painel dos pastores.</li>
+    <li>A ficha passa a mostrar o aviso vermelho <b>Protocolo de cuidado</b>, e a pessoa aparece no topo de <b>O que fazer agora</b>, no Painel dos pastores.</li>
     <li><b>Saia do roteiro</b> de mensagens e <b>acione a liderança ou o pastor</b> imediatamente.</li>
     <li>Registre na ficha o encaminhamento que foi feito.</li>
     <li>Quando a situação estiver resolvida, o pastor ou o responsável toca em <span class="bt bt-sec">Resolver cuidado</span>.</li>
@@ -761,15 +764,14 @@
   <h3><span class="cap-num">24</span>O Painel e o quadro da Jornada</h3>
   <h4>O Painel: comece o dia por aqui</h4>
   <ol class="passos">
-    <li><b>Precisa de atenção</b> (se aparecer): os avisos do sistema para você (capítulo 25).</li>
-    <li><b>Cuidado pastoral</b> (se aparecer): veja primeiro quem está em situação de cuidado.</li>
-    <li><b>Para resolver hoje:</b> toque em cada pendência (sem responsável, fichas paradas há 7+ dias, aguardando o líder confirmar, contas aguardando aprovação). O sistema abre a lista já filtrada.</li>
-    <li><b>Ações de hoje:</b> quem precisa de contato agora. O botão <span class="bt bt-whats">Enviar</span> abre o WhatsApp com a mensagem pronta.</li>
-    <li><b>Chegaram esta semana</b> e <b>Batismo</b>: acompanhe quem acabou de chegar e a próxima data de batismo.</li>
+    <li><b>O que fazer agora:</b> uma lista só, do mais urgente para o menos. Nela entram as contas aguardando aprovação, os avisos da equipe (fichas paradas, culto sem cadastro…) e as <b>pessoas</b> que precisam de você: com aviso, com ação urgente, em cuidado ou esperando o líder confirmar. Cada pessoa aparece <b>uma vez</b>, com a ação mais importante.</li>
+    <li>Toque no nome para abrir a ficha, ou em <span class="bt bt-whats">Enviar</span> para abrir o WhatsApp com a mensagem pronta. O link <b>Ver avisos</b> abre a página completa (capítulo 25).</li>
+    <li><b>Fases da jornada:</b> quantas pessoas há em cada fase; toque numa barra para ver a lista já filtrada.</li>
+    <li><b>Chegaram esta semana</b> e <b>Batismo</b>: acompanhe quem acabou de chegar e quem caminha para o batismo.</li>
   </ol>
   <h4>O quadro da Jornada</h4>
-  <figure><div class="moldura"><img src="img/d-jornada.jpg" alt="Quadro da Jornada"></div><figcaption>Cada coluna é uma etapa; cada cartão, uma pessoa.</figcaption></figure>
-  <p>No quadro da <b>Jornada</b>, cada coluna é uma etapa. No computador você pode <b>arrastar um cartão</b> para a próxima coluna para avançar a pessoa; toque no cartão para abrir a ficha. Movimentos que pulam etapas são bloqueados, e o sistema explica o motivo. No celular, deslize o quadro para o lado para ver as outras colunas. O botão <b>Mostrar exceções</b> exibe as colunas Em espera, Recusou e Encerrado.</p>
+  <figure><div class="moldura"><img src="img/d-jornada.jpg" alt="Quadro da Jornada"></div><figcaption>Cada coluna é uma fase; cada cartão, uma pessoa.</figcaption></figure>
+  <p>No quadro da <b>Jornada</b>, cada coluna é uma das 5 fases. O cartão mostra o responsável, a situação exata (“antes da visita”, “aguardando resposta”…) e há quantos dias a pessoa está <b>sem contato</b> (amarelo a partir de 7 dias, vermelho a partir de 14). No computador você pode <b>arrastar um cartão</b> para a próxima coluna para avançar a pessoa; toque no cartão para abrir a ficha. Movimentos que pulam fases são bloqueados, e o sistema explica o motivo. No celular, deslize o quadro para o lado para ver as outras colunas. O botão <b>Mostrar fora do caminho</b> exibe as colunas Pausado, Não quer contato e Encerrado.</p>
 </section>
 
 <section class="capitulo" id="c25">
@@ -808,7 +810,7 @@
     <tr><td>Visitante voltou à igreja</td><td>Quem já tinha ficha se cadastrou de novo e ainda está no início da jornada. Avisa na hora, por 7 dias, até alguém registrar um contato.</td><td>O responsável (sem responsável, a Gestão)</td></tr>
     <tr><td>Pedido de oração</td><td>A pessoa deixou um pedido de oração no cadastro (ou ao voltar à igreja). Fica 7 dias, ou até “Já resolvi”. Vale também para quem está em espera.</td><td>O responsável (sem responsável, a Gestão)</td></tr>
     <tr><td>Resposta recebida</td><td>Outra pessoa (por exemplo, o líder) registrou uma resposta do visitante nos últimos 2 dias.</td><td>O responsável</td></tr>
-    <tr><td>Vai para “Em espera”</td><td>Faltam 3 dias para o prazo de silêncio terminar. Ainda dá tempo de um último contato.</td><td>O responsável</td></tr>
+    <tr><td>Vai para “Pausado”</td><td>Faltam 3 dias para o prazo de silêncio terminar. Ainda dá tempo de um último contato.</td><td>O responsável</td></tr>
     <tr><td>Cuidado / crise</td><td>Caso de cuidado sem registro. A primeira vez avisa na hora; depois, 1 dia sem registro.</td><td>Pastores e o responsável</td></tr>
     <tr><td>Equipe parada</td><td>Ninguém da equipe registra contatos há 5 dias, havendo visitantes em acompanhamento.</td><td>Gestão e Pastores</td></tr>
     <tr><td>Pessoa com fichas paradas</td><td>Uma mesma pessoa com 3 ou mais fichas sem atualização há 7+ dias.</td><td>Gestão, Pastores e o supervisor dela</td></tr>
@@ -836,13 +838,13 @@
 
   <h4>Onde os avisos aparecem</h4>
   <div class="dupla">
-    <figure class="celular"><div class="moldura"><img src="img/m-painel.jpg" alt="Painel no celular com o bloco Precisa de atenção"></div><figcaption>No Painel, o bloco <b>Precisa de atenção</b> mostra os primeiros avisos.</figcaption></figure>
+    <figure class="celular"><div class="moldura"><img src="img/m-painel.jpg" alt="Painel no celular com a lista O que fazer agora"></div><figcaption>No Painel, a lista <b>O que fazer agora</b> junta os avisos e as pessoas que precisam de você.</figcaption></figure>
     <figure class="celular"><div class="moldura"><img src="img/m-avisos.jpg" alt="Página Avisos no celular"></div><figcaption>No celular, a página Avisos tem o mesmo conteúdo, com os botões abaixo de cada aviso.</figcaption></figure>
   </div>
   <ul class="check">
     <li><b>O sino</b>, no topo de todas as telas, com o número de avisos.</li>
     <li><b>Avisos</b> no menu lateral (no celular, dentro de <b>Mais</b>).</li>
-    <li><b>Precisa de atenção</b>, o primeiro bloco do Painel (só aparece quando há avisos).</li>
+    <li><b>O que fazer agora</b>, a primeira lista do Painel: cada aviso vira uma linha (a pessoa aparece uma vez, com o aviso mais urgente).</li>
     <li>O selo <span class="chip chip-warn">aviso</span> ao lado do nome, na lista de <b>Visitantes</b> e nos cartões da <b>Jornada</b>, para você reconhecer de relance quem está pendente.</li>
   </ul>
 
@@ -889,10 +891,10 @@
   <div class="funcao f-integrador">
     <h3>Integrador pós-culto</h3>
     <p class="quem">É o responsável pela pessoa na primeira semana: faz os contatos e a encaminha ao grupo.</p>
-    <div class="ve"><div><b>Vê</b>Painel, Jornada, Visitantes e as fichas das pessoas sob a sua responsabilidade.</div><div><b>Rotina</b>Todos os dias, abrir o Painel e as Ações de hoje.</div></div>
+    <div class="ve"><div><b>Vê</b>Painel, Jornada, Visitantes e as fichas das pessoas sob a sua responsabilidade.</div><div><b>Rotina</b>Todos os dias, abrir o Painel e seguir o “O que fazer agora”.</div></div>
     <ol class="passos">
-      <li>Olhe o <b>sino</b> e o bloco <b>Precisa de atenção</b> (capítulo 25). Ative as notificações no celular.</li>
-      <li>No <b>Painel</b>, veja as <b>Ações de hoje</b>.</li>
+      <li>Olhe o <b>sino</b> (capítulo 25) e ative as notificações no celular.</li>
+      <li>No <b>Painel</b>, siga a lista <b>O que fazer agora</b>, de cima para baixo.</li>
       <li>Abra cada ficha, toque em <b>1. Enviar mensagem</b> e depois em <b>2. Registrar o contato</b> (capítulo 19).</li>
       <li>Quando a pessoa aceitar visitar, escolha <b>“Quer visitar o grupo!”</b> e passe o contato ao líder (capítulo 20).</li>
       <li>Em caso de sofrimento ou urgência, use <b>Sinalizar cuidado</b> (capítulo 23).</li>
@@ -922,7 +924,7 @@
   <div class="funcao f-gestao">
     <h3>Gestão Integração</h3>
     <p class="quem">Coordena todo o ministério: distribui, acompanha os números, aprova acessos e configura o sistema.</p>
-    <div class="ve"><div><b>Vê</b>Tudo: todas as fichas e todas as áreas, exceto os detalhes de cuidado/crise (restritos ao pastor e ao responsável).</div><div><b>Rotina</b>Diária: Painel e “Para resolver hoje”. Semanal: Relatórios e Aprovações.</div></div>
+    <div class="ve"><div><b>Vê</b>Tudo: todas as fichas e todas as áreas, exceto os detalhes de cuidado/crise (restritos ao pastor e ao responsável).</div><div><b>Rotina</b>Diária: Painel (“O que fazer agora” e as fases da jornada). Semanal: Relatórios e Aprovações.</div></div>
     <ol class="passos">
       <li>Abra os <b>Avisos</b>: eles reúnem quem está sem responsável, contatos atrasados e o que subiu até a Gestão (capítulo 25).</li>
       <li>Distribua os visitantes <b>sem responsável</b> (filtro no Painel ou na lista).</li>
@@ -936,10 +938,10 @@
   <div class="funcao f-pastor">
     <h3>Pastores e Gestão Ministerial</h3>
     <p class="quem">Dá cobertura pastoral ao ministério.</p>
-    <div class="ve"><div><b>Vê</b>Tudo, inclusive os registros de cuidado/crise.</div><div><b>Rotina</b>Acompanhar o Cuidado pastoral no Painel e os Relatórios.</div></div>
+    <div class="ve"><div><b>Vê</b>Tudo, inclusive os registros de cuidado/crise.</div><div><b>Rotina</b>Acompanhar os casos de cuidado (no topo do “O que fazer agora”) e os Relatórios.</div></div>
     <ol class="passos">
       <li>Ative as <b>notificações</b>: os casos de cuidado chegam na hora (capítulo 25).</li>
-      <li>Atenda as pessoas em <b>Cuidado pastoral</b> e marque <b>Resolver cuidado</b> quando concluído.</li>
+      <li>Atenda as pessoas em cuidado (pílula <b>Cuidado</b> na lista de Visitantes) e marque <b>Resolver cuidado</b> quando concluído.</li>
       <li>Ajude a liberar novos acessos em <b>Aprovações</b>.</li>
       <li>Acompanhe os indicadores em <b>Relatórios</b>.</li>
     </ol>
@@ -1076,8 +1078,8 @@
   <p>As Configurações adaptam o sistema à realidade da sua igreja. Escolha a seção no menu da esquerda (no celular, nas pílulas do topo):</p>
   <table>
     <thead><tr><th>Seção</th><th>O que você ajusta</th></tr></thead>
-    <tr><td>Igreja</td><td>Nome, subtítulo, cidade e estado; como vocês chamam o grupo pequeno (Conexão, Célula, PG…); as cores do sistema; o prazo de dias sem resposta até “Em espera” e as opções de “Como conheceu a igreja?”.</td></tr>
-    <tr><td>Jornada</td><td>Os nomes das etapas e das funções; as datas marcadas de batismo e de recepção de membros; os requisitos para receber como membro (tempo mínimo e frequência).</td></tr>
+    <tr><td>Igreja</td><td>Nome, subtítulo, cidade e estado; como vocês chamam o grupo pequeno (Conexão, Célula, PG…); as cores do sistema; o prazo de dias sem resposta até a pessoa ficar “Pausado” (em espera) e as opções de “Como conheceu a igreja?”.</td></tr>
+    <tr><td>Jornada</td><td>Os nomes dos passos exatos do caminho (aparecem nos relatórios e no histórico; as telas mostram as 5 fases) e das funções; as datas marcadas de batismo e de recepção de membros; os requisitos para receber como membro (tempo mínimo e frequência).</td></tr>
     <tr><td>Cultos</td><td>Os cultos fixos (dia e horário), usados no cadastro para registrar a 1ª visita.</td></tr>
     <tr><td>Grupos</td><td>Os grupos, com bairro, perfil, dia e horário e os líderes (até 2). Dá para buscar e editar cada um.</td></tr>
     <tr><td>Mensagens</td><td>Os textos prontos do fluxo de contato. Use as variáveis (como o nome da pessoa) para personalizar.</td></tr>
@@ -1131,14 +1133,14 @@
   <div class="faq"><h4>Preciso instalar algum aplicativo?</h4><p>Não. O sistema abre no navegador. Para ter um ícone na tela do celular, veja o capítulo 8.</p></div>
   <div class="faq"><h4>Se eu cadastrar no meu celular, aparece no celular de outra pessoa?</h4><p>Sim. Tudo é salvo na nuvem automaticamente; quem tiver permissão vê os mesmos dados atualizados.</p></div>
   <div class="faq"><h4>Meus registros podem se perder?</h4><p>Não. Se estiver sem internet, o registro fica guardado no aparelho e é enviado quando a conexão voltar. Antes de fechar, confira se não aparece “Sem conexão”.</p></div>
-  <div class="faq"><h4>Por que não encontro um visitante na lista?</h4><p>Você vê apenas quem está sob o seu cuidado. Confira também se não há um filtro ligado (pílula de etapa, busca ou responsável). Se for necessário, peça à Gestão para designar a pessoa a você.</p></div>
+  <div class="faq"><h4>Por que não encontro um visitante na lista?</h4><p>Você vê apenas quem está sob o seu cuidado. Confira também se não há um filtro ligado (pílula de fase, busca ou responsável). Se for necessário, peça à Gestão para designar a pessoa a você.</p></div>
   <div class="faq"><h4>A pessoa mudou de ideia e quer participar do grupo. E agora?</h4><p>Registre o novo contato normalmente; o fluxo volta a andar a partir do que você registrar.</p></div>
   <div class="faq"><h4>O que é a faixa “Complete o seu cadastro único”?</h4><p>Um lembrete de que falta aceitar o termo, responder sobre a Conexão ou alguma informação que a igreja pede. Não bloqueia nada. Resolva em <b>Meu cadastro</b> (capítulo 9).</p></div>
   <div class="faq"><h4>Posso usar no computador e no celular ao mesmo tempo?</h4><p>Sim. Entre com a mesma conta nos dois; tudo fica sincronizado.</p></div>
   <div class="faq"><h4>Por que algumas áreas do menu não aparecem para mim?</h4><p>O menu mostra só as áreas da sua função. Relatórios, Equipe, Aprovações, Auditoria e Configurações são de Gestão e Pastores.</p></div>
   <div class="faq"><h4>Recebi um aviso sobre uma pessoa que não é minha. Por quê?</h4><p>Porque o aviso <b>subiu</b>: o responsável não resolveu a tempo e o sistema chamou o líder acima e, depois, a Gestão. O aviso diz “Escalado ao líder” ou “Escalado à Gestão” (capítulo 25).</p></div>
   <div class="faq"><h4>Posso desligar os avisos?</h4><p>As notificações no celular, sim: toque em <b>Desativar</b> na página Avisos. O sino e a lista fazem parte do sistema. Se os prazos estiverem apertados demais, peça à Gestão para ajustá-los em Configurações → Avisos.</p></div>
-  <div class="faq"><h4>Mudou de nome na minha igreja (ex.: “Célula” em vez de “Conexão”)?</h4><p>É normal: cada igreja configura os próprios nomes de grupos, etapas e funções. O funcionamento é o mesmo.</p></div>
+  <div class="faq"><h4>Mudou de nome na minha igreja (ex.: “Célula” em vez de “Conexão”)?</h4><p>É normal: cada igreja configura os próprios nomes de grupos, passos e funções. O funcionamento é o mesmo.</p></div>
 </section>
 
 <section class="capitulo" id="c34">

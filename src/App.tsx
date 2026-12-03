@@ -13,7 +13,7 @@ import { useIgrejasDoUsuario, useVinculos, type IgrejaAcesso, trocarIgreja, lemb
 import { getIgrejaAtiva, getIgrejaPadraoDoSite, paginaSegueEndereco, rotaDeCadastroPublico } from './nuvem'
 import { aplicarRotulos, rotuloPapel, type Usuario } from './types'
 import { corDeContraste } from './tema'
-import { IcoAjuda, IcoAuditoria, IcoPerfil, IcoCasa, IcoConfig, IcoJornada, IcoLua, IcoMais, IcoMapa, IcoMenu, IcoPainel, IcoRelatorios, IcoSair, IcoSino, IcoSol, IcoTrocar, IcoUserCheck, IcoUserPlus, IcoUsuarios } from './icones'
+import { IcoAjuda, IcoAuditoria, IcoPerfil, IcoCasa, IcoConfig, IcoJornada, IcoLua, IcoMais, IcoMapa, IcoMenu, IcoPainel, IcoRelatorios, IcoSair, IcoSeta, IcoSino, IcoSol, IcoTrocar, IcoUserCheck, IcoUserPlus, IcoUsuarios } from './icones'
 import { useAvisos } from './avisos'
 import { renovarAssinaturaPush } from './push'
 import { lazyComRecarga } from './carregar'
@@ -46,37 +46,28 @@ const SemConexao = lazyComRecarga(() => import('./pages/SemConexao'))
 
 type ItemMenu = { rota: string; icone: (p: { size?: number }) => JSX.Element; rotulo: string }
 
-const MENU: { secao: string; itens: ItemMenu[] }[] = [
-  {
-    secao: 'Acompanhamento',
-    itens: [
-      { rota: '/', icone: IcoPainel, rotulo: 'Painel' },
-      { rota: '/avisos', icone: IcoSino, rotulo: 'Avisos' },
-      { rota: '/jornada', icone: IcoJornada, rotulo: 'Jornada' },
-      { rota: '/visitantes', icone: IcoUsuarios, rotulo: 'Visitantes' },
-      { rota: '/novo', icone: IcoUserPlus, rotulo: 'Novo visitante' },
-      { rota: '/lideres', icone: IcoUserCheck, rotulo: 'Painel do líder' },
-    ],
-  },
-  {
-    secao: 'Gestão',
-    itens: [
-      { rota: '/equipe', icone: IcoUsuarios, rotulo: 'Equipe' },
-      { rota: '/aprovacoes', icone: IcoUserCheck, rotulo: 'Aprovações' },
-      { rota: '/sem-conexao', icone: IcoUsuarios, rotulo: 'Sem conexão' },
-      { rota: '/relatorios', icone: IcoRelatorios, rotulo: 'Relatórios' },
-      { rota: '/auditoria', icone: IcoAuditoria, rotulo: 'Auditoria' },
-    ],
-  },
-  {
-    secao: 'Igreja',
-    itens: [
-      { rota: '/fluxo', icone: IcoMapa, rotulo: 'Fluxo do visitante' },
-      { rota: '/meu-cadastro', icone: IcoPerfil, rotulo: 'Meu cadastro' },
-      { rota: '/config', icone: IcoConfig, rotulo: 'Configurações' },
-      { rota: '/ajuda', icone: IcoAjuda, rotulo: 'Ajuda' },
-    ],
-  },
+// Menu por papel: à vista só o que a pessoa usa no dia a dia; o resto fica em "Mais".
+// (Antes a Gestão via 15 itens de uma vez.) O filtro de permissão vem depois, então
+// cada um vê só o que pode acessar. Aprovações sobe para a lista principal quando há
+// pedido esperando; o Painel do líder, para quem é líder.
+const MENU_PRINCIPAL: ItemMenu[] = [
+  { rota: '/', icone: IcoPainel, rotulo: 'Painel' },
+  { rota: '/avisos', icone: IcoSino, rotulo: 'Avisos' },
+  { rota: '/visitantes', icone: IcoUsuarios, rotulo: 'Visitantes' },
+  { rota: '/jornada', icone: IcoJornada, rotulo: 'Jornada' },
+  { rota: '/novo', icone: IcoUserPlus, rotulo: 'Novo visitante' },
+  { rota: '/lideres', icone: IcoUserCheck, rotulo: 'Painel do líder' },
+  { rota: '/equipe', icone: IcoUsuarios, rotulo: 'Equipe' },
+  { rota: '/aprovacoes', icone: IcoUserCheck, rotulo: 'Aprovações' },
+  { rota: '/relatorios', icone: IcoRelatorios, rotulo: 'Relatórios' },
+  { rota: '/config', icone: IcoConfig, rotulo: 'Configurações' },
+]
+const MENU_MAIS: ItemMenu[] = [
+  { rota: '/sem-conexao', icone: IcoUsuarios, rotulo: 'Sem conexão' },
+  { rota: '/auditoria', icone: IcoAuditoria, rotulo: 'Auditoria' },
+  { rota: '/fluxo', icone: IcoMapa, rotulo: 'Fluxo do visitante' },
+  { rota: '/meu-cadastro', icone: IcoPerfil, rotulo: 'Meu cadastro' },
+  { rota: '/ajuda', icone: IcoAjuda, rotulo: 'Ajuda' },
 ]
 
 // Navegação inferior (celular): principais na zona do polegar + "Mais"
@@ -89,14 +80,14 @@ const NAV_PRINCIPAL: (ItemMenu & { destaque?: boolean })[] = [
 const NAV_MAIS: ItemMenu[] = [
   { rota: '/avisos', icone: IcoSino, rotulo: 'Avisos' },
   { rota: '/lideres', icone: IcoUserCheck, rotulo: 'Painel do líder' },
-  { rota: '/relatorios', icone: IcoRelatorios, rotulo: 'Relatórios' },
   { rota: '/equipe', icone: IcoUsuarios, rotulo: 'Equipe' },
   { rota: '/aprovacoes', icone: IcoUserCheck, rotulo: 'Aprovações' },
+  { rota: '/relatorios', icone: IcoRelatorios, rotulo: 'Relatórios' },
+  { rota: '/config', icone: IcoConfig, rotulo: 'Configurações' },
   { rota: '/sem-conexao', icone: IcoUsuarios, rotulo: 'Sem conexão' },
   { rota: '/auditoria', icone: IcoAuditoria, rotulo: 'Auditoria' },
   { rota: '/fluxo', icone: IcoMapa, rotulo: 'Fluxo do visitante' },
   { rota: '/meu-cadastro', icone: IcoPerfil, rotulo: 'Meu cadastro' },
-  { rota: '/config', icone: IcoConfig, rotulo: 'Configurações' },
   { rota: '/ajuda', icone: IcoAjuda, rotulo: 'Ajuda' },
 ]
 
@@ -234,6 +225,14 @@ export default function App() {
   const atualId = useUsuarioAtualId()
   const avisos = useAvisos()
   const [maisAberto, setMaisAberto] = useState(false)
+  // "Mais" da barra lateral: aberto ou fechado, lembrado neste aparelho
+  const [menuMaisAberto, setMenuMaisAberto] = useState(() => {
+    try { return localStorage.getItem('ife-menu-mais') === '1' } catch { return false }
+  })
+  const alternarMenuMais = (aberto: boolean) => {
+    setMenuMaisAberto(aberto)
+    try { localStorage.setItem('ife-menu-mais', aberto ? '1' : '0') } catch { /* sem armazenamento: só nesta visita */ }
+  }
 
   // Garante uma sessão Supabase (anônima serve) para o sync passar no RLS
   useEffect(() => { void garantirSessao() }, [])
@@ -388,10 +387,14 @@ export default function App() {
   const cuidados = estado.visitantes.filter((v) => v.flagCuidado && podeVerCuidado(estado, eu, v)).length
   const aprovacoesPendentes = estado.usuarios.filter((u) => u.statusAcesso === 'pendente_aprovacao').length
 
-  // Menu e navegação filtrados pelo mapa de permissões (esconde o que a pessoa não acessa)
-  const menu = MENU
-    .map((g) => ({ ...g, itens: g.itens.filter((m) => podeAcessarRota(m.rota, eu)) }))
-    .filter((g) => g.itens.length > 0)
+  // Menu e navegação filtrados pelo mapa de permissões (esconde o que a pessoa não acessa).
+  // Painel do líder fica à vista só para quem é líder; Aprovações, só com pedido esperando.
+  const ehLider = eu.papeis.includes('lider')
+  const vaiParaMais = (m: ItemMenu) =>
+    (m.rota === '/lideres' && !ehLider) || (m.rota === '/aprovacoes' && aprovacoesPendentes === 0)
+  const menuPrincipal = MENU_PRINCIPAL.filter((m) => podeAcessarRota(m.rota, eu) && !vaiParaMais(m))
+  const menuMais = [...MENU_PRINCIPAL.filter(vaiParaMais), ...MENU_MAIS].filter((m) => podeAcessarRota(m.rota, eu))
+  const maisAtivo = menuMais.some((m) => rotaAtiva(m.rota, rotaMenu))
   // Líder "puro": barra inferior direta (painel + ajuda), sem a folha "Mais" —
   // no filtro genérico ele ficaria só com o botão "Mais", escondendo tudo.
   const navPrincipal: (ItemMenu & { destaque?: boolean })[] = soLider(eu)
@@ -420,21 +423,31 @@ export default function App() {
         </div>
         <SeletorIgreja igrejas={igrejas} ativa={ativa} classe="seletor-igreja-lateral" />
         <div className="sidebar-menu">
-          {menu.map((grupo) => (
-            <div key={grupo.secao}>
-              <div className="menu-secao">{grupo.secao}</div>
-              {grupo.itens.map((m) => (
+          {menuPrincipal.map((m) => (
+            <a key={m.rota} href={`#${m.rota}`} className={rotaAtiva(m.rota, rotaMenu) ? 'ativo' : ''}>
+              <m.icone size={18} /> {m.rotulo}
+              {m.rota === '/' && cuidados > 0 && <span className="contador">{cuidados}</span>}
+              {m.rota === '/avisos' && avisos.ativos.length > 0 && <span className="contador">{avisos.ativos.length}</span>}
+              {m.rota === '/aprovacoes' && aprovacoesPendentes > 0 && (
+                <span className="contador contador-aviso">{aprovacoesPendentes}</span>
+              )}
+            </a>
+          ))}
+          {menuMais.length > 0 && (
+            <>
+              <button
+                type="button" className="menu-mais" aria-expanded={menuMaisAberto || maisAtivo}
+                onClick={() => alternarMenuMais(!menuMaisAberto)}
+              >
+                Mais <IcoSeta size={12} />
+              </button>
+              {(menuMaisAberto || maisAtivo) && menuMais.map((m) => (
                 <a key={m.rota} href={`#${m.rota}`} className={rotaAtiva(m.rota, rotaMenu) ? 'ativo' : ''}>
                   <m.icone size={18} /> {m.rotulo}
-                  {m.rota === '/' && cuidados > 0 && <span className="contador">{cuidados}</span>}
-                  {m.rota === '/avisos' && avisos.ativos.length > 0 && <span className="contador">{avisos.ativos.length}</span>}
-                  {m.rota === '/aprovacoes' && aprovacoesPendentes > 0 && (
-                    <span className="contador contador-aviso">{aprovacoesPendentes}</span>
-                  )}
                 </a>
               ))}
-            </div>
-          ))}
+            </>
+          )}
         </div>
         <div className="sidebar-pe">
           <div className="quem">

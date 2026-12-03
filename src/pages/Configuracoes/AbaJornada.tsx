@@ -62,9 +62,10 @@ export default function AbaJornada() {
           )}
         </div>
         <p className="descricao-secao">
-          Cada igreja fala do seu jeito. Troque aqui e, ao salvar, o nome muda no sistema inteiro —
-          filtros, painel, relatórios e histórico. Deixe em branco para usar o padrão
-          (mostrado em cinza dentro do campo).
+          Cada igreja fala do seu jeito. As listas, o Painel e a ficha agrupam o caminho em 5 fases
+          (Chegou, Primeira semana, Com o líder, Caminhando, Membro); os nomes abaixo são os passos
+          exatos, que aparecem nos relatórios, no histórico da ficha e na correção de status. Deixe em
+          branco para usar o padrão (mostrado em cinza dentro do campo).
         </p>
 
         <div className="ac-secao" style={{ paddingTop: 0, borderTop: 'none' }}>

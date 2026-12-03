@@ -1,24 +1,41 @@
 import type { ReactNode } from 'react'
-import { semAtualizacao, semResponsavel as semResponsavelDef, useAppState, ultimaRespostaOuCadastro } from '../store'
+import { interacoesDe, useAppState } from '../store'
 import { diasDesde } from '../machine'
-import { estiloStatus, rotuloStatus, STATUS_COR, type Status, type Visitante } from '../types'
-import { aplicarTemplate, linkWhatsApp, proximaAcao } from '../actions'
+import { type Visitante } from '../types'
+import { aplicarTemplate, linkWhatsApp, proximaAcao, type AcaoSugerida } from '../actions'
 import { navegar } from '../router'
 import { podeAcessarRota, podeVerCuidado, useUsuarioAtualId, usuarioAtual, visitantesVisiveis } from '../acesso'
 import {
-  IcoAlerta, IcoCasa, IcoGota, IcoJornada, IcoQr, IcoRelatorios, IcoRelogio, IcoSeta,
-  IcoUserCheck, IcoUserPlus, IcoUsuarios, IcoWhats,
+  IcoGota, IcoJornada, IcoQr, IcoRelatorios, IcoSeta, IcoUserCheck, IcoUserPlus, IcoUsuarios, IcoWhats,
 } from '../icones'
 import Avatar from '../Avatar'
+import ChipFase from '../ChipFase'
 import { ICONE_ALERTA, textoNivel, useAvisos } from '../avisos'
+import type { Alerta, TipoAlerta } from '../alertas'
+import { diasSemContatoDe, faseDe, FASES_DO_CAMINHO } from '../fases'
 
-// Painel — padrão da família iFE (Louvor / Check-iFE): a saudação fica no topo,
-// e o conteúdo responde "onde estão as pessoas" (Jornada), "o que resolver"
-// (pendências e ações de hoje) e "quem precisa de atenção" (cuidado, recém-
-// chegados). Tudo é calculado só sobre o que a identidade atual pode ver.
+// Painel — padrão da família iFE (Louvor / Check-iFE): a saudação fica no topo.
+// Antes, a mesma pessoa aparecia em até 4 listas ("Precisa de atenção", "Para resolver
+// hoje", "Ações de hoje", "Cuidado pastoral"). Agora há UMA lista, "O que fazer agora":
+// cada pessoa aparece uma vez, com o aviso mais grave dela (se houver) e a próxima ação.
+// O resto do Painel são números (fases, chegadas, batismo, canais). Tudo é calculado só
+// sobre o que a identidade atual pode ver.
 
-// Etapas ativas da jornada mostradas no quadro "Jornada" (do início ao grupo)
-const ETAPAS_JORNADA: Status[] = ['novo', 'em_contato', 'aguardando_resposta', 'encaminhado_lider', 'visitou', 'transferido']
+const ORDEM_GRAVIDADE: Record<Alerta['gravidade'], number> = { crit: 0, warn: 1, gold: 2, acc: 3 }
+
+// O aviso de uma pessoa em poucas palavras (o nome já está na linha)
+const AVISO_CURTO: Partial<Record<TipoAlerta, string>> = {
+  sem_responsavel: 'Sem responsável: atribua alguém na ficha',
+  novo_para_voce: 'Novo para você: fazer o 1º contato',
+  primeiro_contato: '1º contato atrasado',
+  contato_vencido: 'Contato pendente',
+  lider_sem_contato: 'O líder ainda não falou com a pessoa',
+  resposta_recebida: 'Respondeu: veja a resposta',
+  quase_em_espera: 'Perto de ir para "Pausado": um último contato',
+  cuidado: 'Cuidado: acione a liderança e registre',
+  voltou: 'Voltou à igreja: a melhor hora para um contato',
+  oracao: 'Pedido de oração',
+}
 
 // "Ana, Bruno, Carla +2"
 function nomes(vs: { nome: string }[], max = 3): string {
@@ -44,9 +61,6 @@ function Secao({ titulo, acao, extra, classe, children }: {
     </section>
   )
 }
-
-type Tom = 'crit' | 'warn' | 'gold' | 'acc'
-interface Pendencia { chave: string; tom: Tom; icone: ReactNode; titulo: string; sub: string; n: number; ir: () => void }
 
 // Por onde os visitantes chegam: termômetro dos canais de divulgação
 function ComoConheceram({ vs }: { vs: Visitante[] }) {
@@ -83,71 +97,51 @@ export default function Dashboard() {
   const s = useAppState()
   const eu = usuarioAtual(s, useUsuarioAtualId())
   const vs = visitantesVisiveis(s, eu) // só o que a identidade atual pode ver
-  const { ativos: avisos } = useAvisos()
+  const { ativos: avisos, porVisitante } = useAvisos()
 
-  const porStatus = (st: Status) => vs.filter((v) => v.status === st).length
-  const emAcompanhamento = porStatus('novo') + porStatus('em_contato') + porStatus('aguardando_resposta')
-  const integrados = porStatus('integrado')
+  const porFase = new Map(FASES_DO_CAMINHO.map((f) => [f.id, 0]))
+  for (const v of vs) {
+    const f = faseDe(v)
+    if (porFase.has(f)) porFase.set(f, porFase.get(f)! + 1)
+  }
+  const integrados = porFase.get('membro') ?? 0
+  const emAcompanhamento = (porFase.get('chegou') ?? 0) + (porFase.get('primeira_semana') ?? 0)
   const taxaIntegracao = vs.length ? Math.round((integrados / vs.length) * 100) : 0
-
-  // Alertas — cuidado respeita a restrição extra do pastor/responsável
-  const cuidado = vs.filter((v) => v.flagCuidado && podeVerCuidado(s, eu, v))
-  const semResponsavel = vs.filter(
-    (v) => semResponsavelDef(s, v) && !['encerrado', 'recusou', 'integrado', 'batismo', 'transferido'].includes(v.status),
-  )
-  const transferenciaPendente = vs.filter((v) => v.status === 'visitou' && !v.transferenciaConfirmada)
-  const semAtualizar = vs.filter((v) => semAtualizacao(s, v))
   const pendentesAprovacao = podeAcessarRota('/aprovacoes', eu)
     ? s.usuarios.filter((u) => u.statusAcesso === 'pendente_aprovacao')
     : []
 
-  // Ações de hoje: visitantes ativos ordenados por urgência
-  const ativos = vs
-    .filter((v) => ['novo', 'em_contato', 'aguardando_resposta', 'encaminhado_lider', 'visitou'].includes(v.status) || v.flagCuidado)
-    .map((v) => ({ v, acao: proximaAcao(s, v), dias: diasDesde(ultimaRespostaOuCadastro(s, v)) }))
-    .sort((a, b) => Number(b.acao.urgente ?? false) - Number(a.acao.urgente ?? false) || b.dias - a.dias)
+  // ---- O que fazer agora: cada pessoa UMA vez ----
+  // Entra quem tem aviso para mim, ação urgente, cuidado (que eu posso ver) ou está
+  // esperando o líder confirmar. O aviso mais grave da pessoa dá a cor e a ordem.
+  type Item = { v: Visitante; acao: AcaoSugerida; aviso?: Alerta; dias: number }
+  const itens: Item[] = []
+  for (const v of vs) {
+    const meus = (porVisitante.get(v.id) ?? []).slice().sort((a, b) => ORDEM_GRAVIDADE[a.gravidade] - ORDEM_GRAVIDADE[b.gravidade])
+    const cuidado = v.flagCuidado && podeVerCuidado(s, eu, v)
+    if (v.flagCuidado && !cuidado) continue
+    const acao = proximaAcao(s, v)
+    if (meus.length === 0 && !acao.urgente && !cuidado && v.status !== 'visitou') continue
+    if (['integrado', 'encerrado', 'recusou'].includes(v.status) && meus.length === 0) continue
+    itens.push({ v, acao, aviso: meus[0], dias: diasSemContatoDe(v, interacoesDe(s, v.id)) })
+  }
+  const peso = (i: Item) => (i.aviso ? ORDEM_GRAVIDADE[i.aviso.gravidade] : i.v.flagCuidado ? 0 : i.acao.urgente ? 4 : 5)
+  itens.sort((a, b) => peso(a) - peso(b) || b.dias - a.dias)
+  // Avisos que não são de uma pessoa (equipe parada, culto sem cadastro…) e aprovações
+  const daEquipe = avisos.filter((a) => !a.visitanteId)
 
-  // Chegaram nos últimos 7 dias (mais recentes primeiro)
+  // Chegaram nos últimos 7 dias (mais recentes primeiro) — só o número e os nomes:
+  // as pessoas em si já estão na lista acima quando há algo a fazer
   const recentes = vs
     .filter((v) => diasDesde(v.dataCadastro) <= 7)
     .sort((a, b) => b.dataCadastro.localeCompare(a.dataCadastro))
 
-  // Batismo: próxima data marcada nas Configurações + quem está nessa etapa
+  // Batismo: próxima data marcada nas Configurações + quem está nessa fase
   const hoje = new Date().toISOString().slice(0, 10)
   const proximoBatismo = [...(s.config.datasBatismo ?? [])].filter((d) => d >= hoje).sort()[0]
-  const noBatismo = porStatus('batismo')
+  const noBatismo = porFase.get('caminhando') ?? 0
 
-  // Abre a ficha quando é uma pessoa só; senão, a lista já filtrada
-  const abrir = (lista: { id: string }[], rota: string) => () =>
-    navegar(lista.length === 1 ? `/visitante/${lista[0].id}` : rota)
-
-  const pendencias: Pendencia[] = []
-  if (semResponsavel.length > 0) pendencias.push({
-    chave: 'sem-resp', tom: 'crit', icone: <IcoAlerta size={18} />, n: semResponsavel.length,
-    titulo: `${semResponsavel.length} sem responsável`,
-    sub: `${nomes(semResponsavel)} — atribua um responsável na ficha`,
-    ir: abrir(semResponsavel, '/visitantes?resp=sem'),
-  })
-  if (semAtualizar.length > 0) pendencias.push({
-    chave: 'parados', tom: 'warn', icone: <IcoRelogio size={18} />, n: semAtualizar.length,
-    titulo: `${semAtualizar.length} ${semAtualizar.length === 1 ? 'ficha parada' : 'fichas paradas'} há 7+ dias`,
-    sub: `${nomes(semAtualizar)} — peça atualização a quem acompanha`,
-    ir: abrir(semAtualizar, '/visitantes?grupo=sem_atualizacao'),
-  })
-  if (transferenciaPendente.length > 0) pendencias.push({
-    chave: 'lider', tom: 'gold', icone: <IcoCasa size={18} />, n: transferenciaPendente.length,
-    titulo: `${transferenciaPendente.length} aguardando o líder confirmar`,
-    sub: `${nomes(transferenciaPendente)} — visitaram o grupo; falta o líder assumir`,
-    ir: abrir(transferenciaPendente, '/visitantes?grupo=lider'),
-  })
-  if (pendentesAprovacao.length > 0) pendencias.push({
-    chave: 'aprov', tom: 'acc', icone: <IcoUserCheck size={18} />, n: pendentesAprovacao.length,
-    titulo: `${pendentesAprovacao.length} ${pendentesAprovacao.length === 1 ? 'conta aguardando' : 'contas aguardando'} aprovação`,
-    sub: `${nomes(pendentesAprovacao)} — integrantes novos pediram acesso`,
-    ir: () => navegar('/aprovacoes'),
-  })
-
-  const maxEtapa = Math.max(1, ...ETAPAS_JORNADA.map(porStatus))
+  const maxFase = Math.max(1, ...FASES_DO_CAMINHO.map((f) => porFase.get(f.id) ?? 0))
   const atalhos = [
     { rota: '/novo', icone: <IcoUserPlus size={20} />, rotulo: 'Novo visitante' },
     { rota: '/jornada', icone: <IcoJornada size={20} />, rotulo: 'Jornada' },
@@ -157,79 +151,99 @@ export default function Dashboard() {
     { rota: '/config?aba=autocadastro', icone: <IcoQr size={20} />, rotulo: 'QR do cadastro' },
   ].filter((a) => podeAcessarRota(a.rota, eu))
 
+  const MAX_ITENS = 8
+  const total = itens.length + daEquipe.length + (pendentesAprovacao.length > 0 ? 1 : 0)
+
   return (
     <div className="painel">
       <div className="painel-grade">
         <div className="painel-col">
-          {/* ---- Precisa de atenção: avisos da central (só aparece quando há) ---- */}
-          {avisos.length > 0 && (
-            <Secao
-              titulo="Precisa de atenção" extra={<span className="painel-contagem">{avisos.length}</span>}
-              acao={{ rotulo: 'Ver todos', rota: '/avisos' }} classe="ordem-atencao"
-            >
-              <div className="card painel-lista">
-                {avisos.slice(0, 4).map((a) => {
-                  const Icone = ICONE_ALERTA[a.tipo]
-                  const nivel = textoNivel(a)
-                  return (
-                    <button type="button" key={a.chave} className="painel-linha painel-linha-clicavel" onClick={() => navegar(a.rota)}>
-                      <span className={`painel-ico painel-ico-${a.gravidade}`}><Icone size={18} /></span>
-                      <span className="painel-linha-txt"><b>{a.titulo}</b><span>{a.detalhe}</span></span>
-                      {nivel && <span className="painel-chip painel-chip-crit painel-nivel">{nivel}</span>}
-                      <span className="painel-seta"><IcoSeta size={16} /></span>
+          {/* ---- O que fazer agora: uma lista só, cada pessoa uma vez ---- */}
+          <Secao
+            titulo="O que fazer agora" extra={<span className="painel-contagem">{total}</span>}
+            acao={{ rotulo: 'Ver avisos', rota: '/avisos' }} classe="ordem-atencao"
+          >
+            <div className="card painel-lista">
+              {total === 0 && <div className="painel-vazio">Tudo em dia por aqui. 🎉</div>}
+              {pendentesAprovacao.length > 0 && (
+                <button type="button" className="painel-linha painel-linha-clicavel" onClick={() => navegar('/aprovacoes')}>
+                  <span className="painel-ico painel-ico-acc"><IcoUserCheck size={18} /></span>
+                  <span className="painel-linha-txt">
+                    <b>{pendentesAprovacao.length} {pendentesAprovacao.length === 1 ? 'conta aguardando' : 'contas aguardando'} aprovação</b>
+                    <span>{nomes(pendentesAprovacao)} — integrantes novos pediram acesso</span>
+                  </span>
+                  <span className="painel-seta"><IcoSeta size={16} /></span>
+                </button>
+              )}
+              {daEquipe.map((a) => {
+                const Icone = ICONE_ALERTA[a.tipo]
+                return (
+                  <button type="button" key={a.chave} className="painel-linha painel-linha-clicavel" onClick={() => navegar(a.rota)}>
+                    <span className={`painel-ico painel-ico-${a.gravidade}`}><Icone size={18} /></span>
+                    <span className="painel-linha-txt"><b>{a.titulo}</b><span>{a.detalhe}</span></span>
+                    <span className="painel-seta"><IcoSeta size={16} /></span>
+                  </button>
+                )
+              })}
+              {itens.slice(0, MAX_ITENS).map(({ v, acao, aviso }) => {
+                const template = acao.gatilhoTemplate ? s.templates.find((t) => t.gatilho === acao.gatilhoTemplate) : undefined
+                const Icone = aviso ? ICONE_ALERTA[aviso.tipo] : undefined
+                const nivel = aviso ? textoNivel(aviso) : ''
+                return (
+                  <div className="painel-linha" key={v.id}>
+                    {Icone
+                      ? <span className={`painel-ico painel-ico-${aviso!.gravidade}`} title={aviso!.titulo}><Icone size={18} /></span>
+                      : <Avatar nome={v.nome} tom={v.flagCuidado ? 'var(--danger)' : undefined} />}
+                    <button type="button" className="painel-linha-txt painel-linha-link" onClick={() => navegar(`/visitante/${v.id}`)}>
+                      <b>{v.nome}</b>
+                      <span className={acao.urgente || aviso?.gravidade === 'crit' ? 'painel-urgente' : ''}>
+                        {aviso ? AVISO_CURTO[aviso.tipo] ?? acao.titulo : acao.titulo}
+                      </span>
                     </button>
-                  )
-                })}
-                {avisos.length > 4 && (
-                  <a className="painel-mais" href="#/avisos">+ {avisos.length - 4} {avisos.length - 4 === 1 ? 'aviso' : 'avisos'}</a>
-                )}
-              </div>
-            </Secao>
-          )}
+                    {nivel ? <span className="painel-chip painel-chip-crit painel-nivel">{nivel}</span> : <span className="painel-status"><ChipFase v={v} /></span>}
+                    {template && (
+                      <a
+                        className="btn btn-whats btn-mini painel-whats"
+                        href={linkWhatsApp(v.whatsapp, aplicarTemplate(template.texto, v, s))}
+                        target="_blank" rel="noreferrer" title="Enviar a mensagem pronta no WhatsApp"
+                      ><IcoWhats size={14} /> <span>Enviar</span></a>
+                    )}
+                  </div>
+                )
+              })}
+              {itens.length > MAX_ITENS && (
+                <a className="painel-mais" href="#/visitantes">+ {itens.length - MAX_ITENS} {itens.length - MAX_ITENS === 1 ? 'pessoa' : 'pessoas'} na lista de Visitantes</a>
+              )}
+            </div>
+          </Secao>
 
-          {/* ---- Jornada: onde cada pessoa está agora ---- */}
-          <Secao titulo="Jornada" acao={{ rotulo: 'Abrir jornada', rota: '/jornada' }} classe="ordem-jornada">
+          {/* ---- Fases: onde cada pessoa está agora ---- */}
+          <Secao titulo="Fases da jornada" acao={{ rotulo: 'Abrir jornada', rota: '/jornada' }} classe="ordem-jornada">
             <div className="card painel-jornada">
               {vs.length === 0 ? (
                 <div className="painel-vazio">Nenhum visitante ainda. Cadastre em <a href="#/novo">Novo visitante</a>.</div>
               ) : (
                 <>
                   <div className="painel-funil">
-                    {ETAPAS_JORNADA.map((st) => {
-                      const n = porStatus(st)
+                    {FASES_DO_CAMINHO.map((f) => {
+                      const n = porFase.get(f.id) ?? 0
                       return (
-                        <button type="button" key={st} className="painel-etapa" onClick={() => navegar('/jornada')} title={rotuloStatus(st)}>
+                        <button type="button" key={f.id} className="painel-etapa" onClick={() => navegar(`/visitantes?grupo=${f.id}`)} title={f.nome}>
                           <span className="painel-etapa-n">{n}</span>
                           <span className="painel-etapa-barra">
-                            <i style={{ height: `${n ? 14 + (86 * n) / maxEtapa : 4}%`, background: STATUS_COR[st] }} />
+                            <i style={{ height: `${n ? 14 + (86 * n) / maxFase : 4}%`, background: f.cor }} />
                           </span>
-                          <span className="painel-etapa-rotulo">{rotuloStatus(st)}</span>
+                          <span className="painel-etapa-rotulo">{f.nome}</span>
                         </button>
                       )
                     })}
                   </div>
                   <div className="painel-jornada-pe">
-                    <span>{vs.length} na sua visão · {emAcompanhamento} em acompanhamento · {integrados} {integrados === 1 ? 'membro' : 'membros'}</span>
+                    <span>{vs.length} na sua visão · {emAcompanhamento} na primeira semana · {integrados} {integrados === 1 ? 'membro' : 'membros'}</span>
                     <span className="painel-chip painel-chip-ok">{taxaIntegracao}% de conversão</span>
                   </div>
                 </>
               )}
-            </div>
-          </Secao>
-
-          {/* ---- Para resolver hoje ---- */}
-          <Secao titulo="Para resolver hoje" acao={{ rotulo: 'Ver visitantes', rota: '/visitantes' }} classe="ordem-resolver">
-            <div className="card painel-lista">
-              {pendencias.length === 0 ? (
-                <div className="painel-vazio">Tudo em dia por aqui. 🎉</div>
-              ) : pendencias.map((p) => (
-                <button type="button" key={p.chave} className="painel-linha painel-linha-clicavel" onClick={p.ir}>
-                  <span className={`painel-ico painel-ico-${p.tom}`}>{p.icone}</span>
-                  <span className="painel-linha-txt"><b>{p.titulo}</b><span>{p.sub}</span></span>
-                  <span className={`painel-chip painel-chip-${p.tom}`}>{p.n}</span>
-                  <span className="painel-seta"><IcoSeta size={16} /></span>
-                </button>
-              ))}
             </div>
           </Secao>
 
@@ -241,75 +255,18 @@ export default function Dashboard() {
               ))}
             </nav>
           )}
-
-          {/* ---- Ações de hoje (com mensagem pronta no WhatsApp) ---- */}
-          <Secao
-            titulo="Ações de hoje" extra={<span className="painel-contagem">{ativos.length}</span>}
-            acao={{ rotulo: 'Ver todos', rota: '/visitantes' }} classe="ordem-acoes"
-          >
-            <div className="card painel-lista">
-              {ativos.length === 0 ? (
-                <div className="painel-vazio">Nenhuma ação pendente. 🎉</div>
-              ) : ativos.slice(0, 8).map(({ v, acao }) => {
-                const template = acao.gatilhoTemplate ? s.templates.find((t) => t.gatilho === acao.gatilhoTemplate) : undefined
-                return (
-                  <div className="painel-linha" key={v.id}>
-                    <Avatar nome={v.nome} tom={v.flagCuidado ? 'var(--danger)' : undefined} />
-                    <button type="button" className="painel-linha-txt painel-linha-link" onClick={() => navegar(`/visitante/${v.id}`)}>
-                      <b>{v.nome}</b>
-                      <span className={acao.urgente ? 'painel-urgente' : ''}>{acao.titulo}</span>
-                    </button>
-                    <span className="badge painel-status" style={estiloStatus(v.status)}>{rotuloStatus(v.status)}</span>
-                    {template && (
-                      <a
-                        className="btn btn-whats btn-mini painel-whats"
-                        href={linkWhatsApp(v.whatsapp, aplicarTemplate(template.texto, v, s))}
-                        target="_blank" rel="noreferrer" title="Enviar a mensagem pronta no WhatsApp"
-                      ><IcoWhats size={14} /> <span>Enviar</span></a>
-                    )}
-                  </div>
-                )
-              })}
-            </div>
-          </Secao>
         </div>
 
         <div className="painel-col">
-          {/* ---- Cuidado pastoral ---- */}
-          {cuidado.length > 0 && (
-            <Secao titulo="Cuidado pastoral" acao={{ rotulo: 'Ver lista', rota: '/visitantes?grupo=cuidado' }} classe="ordem-cuidado">
-              <div className="card painel-lista painel-cuidado">
-                {cuidado.map((v) => (
-                  <button type="button" key={v.id} className="painel-linha painel-linha-clicavel" onClick={() => navegar(`/visitante/${v.id}`)}>
-                    <Avatar nome={v.nome} tom="var(--danger)" />
-                    <span className="painel-linha-txt">
-                      <b>{v.nome}</b>
-                      <span>{v.pedidoOracao?.trim() || 'Acione a liderança / pastor'}</span>
-                    </span>
-                    <span className="painel-chip painel-chip-crit">Cuidado</span>
-                  </button>
-                ))}
-              </div>
-            </Secao>
-          )}
-
-          {/* ---- Chegaram esta semana ---- */}
-          <Secao titulo="Chegaram esta semana" acao={{ rotulo: 'Visitantes', rota: '/visitantes' }} classe="ordem-recentes">
-            <div className="card painel-lista">
-              {recentes.length === 0 ? (
-                <div className="painel-vazio">Nenhum cadastro nos últimos 7 dias.</div>
-              ) : recentes.slice(0, 6).map((v) => (
-                <button type="button" key={v.id} className="painel-linha painel-linha-clicavel" onClick={() => navegar(`/visitante/${v.id}`)}>
-                  <Avatar nome={v.nome} />
-                  <span className="painel-linha-txt">
-                    <b>{v.nome}</b>
-                    <span>{[v.cultoPrimeiraVisita, v.origem === 'qr_code' ? 'QR code' : null, quando(v.dataCadastro)].filter(Boolean).join(' · ')}</span>
-                  </span>
-                  <span className="badge painel-status" style={estiloStatus(v.status)}>{rotuloStatus(v.status)}</span>
-                </button>
-              ))}
-            </div>
-          </Secao>
+          {/* ---- Chegaram esta semana (só o número; as pessoas estão na lista quando há algo a fazer) ---- */}
+          <div className="card painel-destaque ordem-recentes">
+            <span className="painel-ico painel-ico-acc"><IcoUserPlus size={18} /></span>
+            <span className="painel-linha-txt">
+              <b>{recentes.length === 0 ? 'Ninguém chegou esta semana' : `${recentes.length} ${recentes.length === 1 ? 'chegou' : 'chegaram'} esta semana`}</b>
+              <span>{recentes.length > 0 ? `${nomes(recentes)} · último cadastro ${quando(recentes[0].dataCadastro)}` : 'Nenhum cadastro nos últimos 7 dias.'}</span>
+            </span>
+            {recentes.length > 0 && <a className="btn btn-sec btn-mini" href="#/visitantes?grupo=chegou">Ver</a>}
+          </div>
 
           {/* ---- Batismo ---- */}
           {(proximoBatismo || noBatismo > 0) && (
@@ -319,11 +276,11 @@ export default function Dashboard() {
                 <b>
                   {proximoBatismo
                     ? `Próximo batismo · ${new Date(proximoBatismo + 'T12:00:00').toLocaleDateString('pt-BR', { day: 'numeric', month: 'long' })}`
-                    : rotuloStatus('batismo')}
+                    : 'Batismo'}
                 </b>
-                <span>{noBatismo} {noBatismo === 1 ? 'pessoa nesta etapa' : 'pessoas nesta etapa'}</span>
+                <span>{noBatismo} {noBatismo === 1 ? 'pessoa caminhando para o batismo' : 'pessoas caminhando para o batismo'}</span>
               </span>
-              <a className="btn btn-sec btn-mini" href="#/visitantes?grupo=batismo">Ver</a>
+              <a className="btn btn-sec btn-mini" href="#/visitantes?grupo=caminhando">Ver</a>
             </div>
           )}
 

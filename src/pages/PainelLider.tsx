@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { lideres, templatePorGatilho, useAppState } from '../store'
 import { estiloStatus, rotuloStatus, STATUS_COR, type Status, type Visitante } from '../types'
+import ChipFase from '../ChipFase'
 import { aplicarTemplate, linkWhatsApp, mudarStatus, normalizarTexto } from '../actions'
 import { navegar } from '../router'
 import { useUsuarioAtualId, usuarioAtual } from '../acesso'
@@ -188,7 +189,7 @@ export default function PainelLider() {
 
       <div className="card vis-lista">
         <div className="vis-cab lider-linha" aria-hidden>
-          <span /><span>Visitante</span><span>Etapa</span><span>O que fazer</span><span />
+          <span /><span>Visitante</span><span>Fase</span><span>O que fazer</span><span />
         </div>
         {lista.length === 0 ? (
           <div className="painel-vazio">
@@ -210,7 +211,7 @@ export default function PainelLider() {
                 <span>{v.whatsapp}</span>
               </div>
               <div className="vis-etapa">
-                <span className="chip-etapa" style={estiloStatus(v.status)} title={rotuloStatus(v.status)}>{rotuloStatus(v.status)}</span>
+                <ChipFase v={v} detalhe />
               </div>
               <div className="vis-acao">{oQueFazer(v)}</div>
               <div className="lider-acoes" onClick={(e) => e.stopPropagation()} onKeyDown={(e) => e.stopPropagation()}>

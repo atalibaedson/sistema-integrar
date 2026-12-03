@@ -62,7 +62,7 @@ export default function AbaIgreja() {
         <h3>Regras do fluxo</h3>
         <p className="descricao-secao">Prazos que controlam as automações do acompanhamento.</p>
         <label className="campo" style={{ maxWidth: 380 }}>
-          <span>Dias sem resposta até mover para "Em espera"</span>
+          <span>Dias sem resposta até ficar "Pausado" (em espera)</span>
           <input
             type="number" min={1} max={90} value={regras.d.prazoEsperaDias}
             onChange={(e) => regras.set({ prazoEsperaDias: Math.max(1, Number(e.target.value) || 14) })}

@@ -2161,3 +2161,43 @@ button.eq-resumo { cursor: default; }
 /* Ficha: "já visita uma Conexão" (atalho direto ao líder na 1ª semana) */
 .rot-ja-frequenta { margin: 4px 0 12px; }
 .rot-ja-frequenta .campo > span { color: var(--text-2); }
+
+/* Ficha: "Agora é com · Fazer · Até" (fases.ts → vezDe) — a ação da vez no topo */
+.card.agora { display: flex; flex-wrap: wrap; gap: 10px 28px; padding: 14px 18px; border-left: 4px solid var(--primary); }
+.card.agora.agora-atrasado { border-left-color: var(--danger); }
+.agora-item { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
+.agora-item > span { font-size: 11px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--text-3); }
+.agora-item > b { font-size: 15px; color: var(--text); }
+.agora-item > small { font-size: 12px; color: var(--text-3); }
+.agora-fazer { flex: 1 1 220px; }
+.agora-atrasado .agora-item:last-child > b { color: var(--danger); }
+/* Selo da fase com a situação exata ("Com o líder · antes da visita") */
+.chip-etapa-det { font-weight: 500; opacity: .85; min-width: 0; overflow: hidden; text-overflow: ellipsis; } /* longo demais: corta com reticências (o texto inteiro fica no title) */
+/* Sinalizar cuidado: raro — não pode competir com o WhatsApp, que é o uso diário */
+.btn.btn-cuidado { color: var(--danger); }
+@media (max-width: 860px) {
+  /* No celular, o cartão da pessoa fica curto (nome, fase e botões): a ação da vez aparece sem rolar.
+     Grupo e responsável seguem em "Quem acompanha", e a vez aparece no "Agora é com". */
+  .ficha-pessoa .ficha-info { display: none; }
+  .card.agora { gap: 8px 20px; padding: 12px 14px; }
+}
+
+/* Barra lateral: "Mais" guarda as telas de uso eventual (menu por papel, App.tsx) */
+.menu-mais {
+  display: flex; align-items: center; gap: 6px; width: 100%; margin-top: 8px;
+  padding: 12px 11px 6px; background: none; border: 0; border-top: 1px solid var(--nav-linha);
+  font: inherit; font-size: 10.5px; font-weight: 600; letter-spacing: .1em; text-transform: uppercase;
+  color: var(--nav-muted); cursor: pointer;
+}
+.menu-mais:hover { color: var(--nav-ink); }
+.menu-mais svg { transform: rotate(90deg); transition: transform var(--transition); }
+.menu-mais[aria-expanded="true"] svg { transform: rotate(-90deg); }
+
+/* Novo visitante: "Mais dados (opcional)" — o cadastro da porta fica curto */
+.novo-mais {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; width: 100%; margin: 4px 0 18px;
+  padding: 12px 14px; border: 1px dashed var(--border-strong); border-radius: 10px; background: var(--surface2);
+  font: inherit; font-weight: 600; font-size: 14px; color: var(--acento-texto); cursor: pointer; text-align: left;
+}
+.novo-mais span { flex-basis: 100%; font-weight: 400; font-size: 12.5px; color: var(--text-3); }
+.novo-mais[aria-expanded="true"] span { display: none; }

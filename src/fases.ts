@@ -1,0 +1,144 @@
+// As FASES da jornada — um vocabulário só para todas as telas (regras PURAS).
+//
+// Por dentro, o visitante continua com as 11 situações da máquina de estados
+// (machine.ts). Mas quem usa o sistema pensa em poucas fases, e antes cada tela
+// falava uma língua: a Jornada mostrava as situações, a ficha os 7 passos, a lista
+// de Visitantes outros filtros e o Fluxo outros nomes. Agora todas mostram as mesmas
+// 5 fases do caminho (Chegou → Primeira semana → Com o líder → Caminhando → Membro)
+// e 3 situações fora dele (Pausado, Não quer contato, Encerrado). A situação exata
+// aparece como detalhe ("Com o líder · antes da visita").
+//
+// Também responde "de quem é a vez" (quem age agora e até quando), que a ficha mostra
+// no topo e as listas usam para o prazo.
+import { alertasConfig } from './alertas'
+import { STATUS_COR, type AppState, type Interacao, type Status, type Usuario, type Visitante } from './types'
+
+export type Fase = 'chegou' | 'primeira_semana' | 'com_lider' | 'caminhando' | 'membro' | 'pausado' | 'nao_quer' | 'encerrado'
+
+export interface DefFase {
+  id: Fase
+  nome: string
+  cor: string
+  statuses: Status[]
+  fora?: boolean // fora do caminho (pausado, não quer contato, encerrado)
+}
+
+export const FASES: DefFase[] = [
+  { id: 'chegou', nome: 'Chegou', cor: STATUS_COR.novo, statuses: ['novo'] },
+  { id: 'primeira_semana', nome: 'Primeira semana', cor: STATUS_COR.em_contato, statuses: ['em_contato', 'aguardando_resposta'] },
+  { id: 'com_lider', nome: 'Com o líder', cor: STATUS_COR.encaminhado_lider, statuses: ['encaminhado_lider', 'visitou', 'transferido'] },
+  { id: 'caminhando', nome: 'Caminhando', cor: STATUS_COR.batismo, statuses: ['batismo'] },
+  { id: 'membro', nome: 'Membro', cor: STATUS_COR.integrado, statuses: ['integrado'] },
+  { id: 'pausado', nome: 'Pausado', cor: STATUS_COR.em_espera, statuses: ['em_espera'], fora: true },
+  { id: 'nao_quer', nome: 'Não quer contato', cor: STATUS_COR.recusou, statuses: ['recusou'], fora: true },
+  { id: 'encerrado', nome: 'Encerrado', cor: STATUS_COR.encerrado, statuses: ['encerrado'], fora: true },
+]
+
+export const FASES_DO_CAMINHO = FASES.filter((f) => !f.fora)
+export const FASES_FORA = FASES.filter((f) => f.fora)
+
+export function defFase(id: Fase): DefFase {
+  return FASES.find((f) => f.id === id)!
+}
+
+/**
+ * A fase da pessoa. Quem pediu NO CADASTRO para não receber contato nasce "em espera"
+ * (machine.ts), mas para a equipe isso é "Não quer contato", não um silêncio.
+ */
+export function faseDe(v: Pick<Visitante, 'status' | 'desejaContato' | 'historicoStatus'>): Fase {
+  if (v.status === 'em_espera' && v.desejaContato === false && v.historicoStatus.length <= 1) return 'nao_quer'
+  return FASES.find((f) => f.statuses.includes(v.status))!.id
+}
+
+/** A situação exata dentro da fase, em poucas palavras ("antes da visita"). */
+export function detalheDaFase(v: Pick<Visitante, 'status' | 'situacaoBatismo' | 'desejaContato' | 'historicoStatus'>): string {
+  switch (v.status) {
+    case 'novo': return 'falta o 1º contato'
+    case 'em_contato': return 'em contato'
+    case 'aguardando_resposta': return 'aguardando resposta'
+    case 'encaminhado_lider': return 'antes da visita'
+    case 'visitou': return 'visitou; falta o líder assumir'
+    case 'transferido': return 'o líder acompanha'
+    case 'batismo':
+      return v.situacaoBatismo === 'batizado_aqui' || v.situacaoBatismo === 'ja_batizado'
+        ? 'batizado(a); falta receber como membro' : 'a caminho do batismo'
+    case 'integrado': return 'jornada concluída'
+    case 'em_espera': return faseDe(v) === 'nao_quer' ? 'pediu no cadastro; só informativos' : 'sem resposta; só informativos'
+    case 'recusou': return 'pediu para parar'
+    case 'encerrado': return 'sem acompanhamento'
+  }
+}
+
+/** Estilo "suave" do selo da fase (fundo claro + texto colorido), igual ao das situações. */
+export function estiloFase(f: Fase): { background: string; color: string } {
+  const c = defFase(f).cor
+  return { background: c + '22', color: c }
+}
+
+// ---- De quem é a vez ----
+
+export interface Vez {
+  quem?: Usuario
+  papel: 'Integração' | 'Líder' | ''
+  prazo?: string // ISO — até quando a próxima ação deveria acontecer
+  atrasado: boolean
+}
+
+const DIA = 86_400_000
+const inicioDoDia = (d: Date) => new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime()
+
+function somarDias(iso: string, dias: number): string {
+  const d = new Date(iso)
+  d.setDate(d.getDate() + dias)
+  return d.toISOString()
+}
+
+/**
+ * Quem age agora e até quando. Na primeira parte é a Integração (o responsável); a
+ * partir do encaminhamento, o líder. O prazo usa os mesmos dias dos avisos
+ * (Configurações → Avisos): 1º contato, intervalo entre contatos e o contato do líder
+ * antes da visita. Sem prazo quando não há uma próxima ação com data.
+ * `ints` = interações da pessoa (qualquer ordem).
+ */
+export function vezDe(s: Pick<AppState, 'usuarios' | 'conexoes' | 'config'>, v: Visitante, ints: readonly Interacao[], agora: Date = new Date()): Vez {
+  const cfg = alertasConfig(s.config)
+  const usuario = (id?: string) => (id ? s.usuarios.find((u) => u.id === id && u.ativo) : undefined)
+  const fase = faseDe(v)
+  const atrasou = (prazo?: string) => !!prazo && new Date(prazo).getTime() < inicioDoDia(agora)
+
+  if (fase === 'chegou' || fase === 'primeira_semana' || fase === 'pausado' || fase === 'nao_quer') {
+    const quem = usuario(v.responsavelId)
+    let prazo: string | undefined
+    if (cfg.ativo && (fase === 'chegou' || fase === 'primeira_semana')) {
+      const ultimo = [...ints].map((i) => i.data).sort().pop()
+      prazo = somarDias(ultimo ?? v.dataCadastro, ultimo ? cfg.intervaloContatoDias : cfg.primeiroContatoDias)
+    }
+    return { quem, papel: 'Integração', prazo, atrasado: atrasou(prazo) }
+  }
+  if (fase === 'com_lider' || fase === 'caminhando') {
+    const cx = s.conexoes.find((c) => c.id === v.conexaoId)
+    const quem = usuario(v.liderConexaoId) ?? usuario(cx?.liderId) ?? usuario(cx?.lider2Id)
+    let prazo: string | undefined
+    if (cfg.ativo && v.status === 'encaminhado_lider') {
+      const desde = [...v.historicoStatus].reverse().find((h) => h.para === 'encaminhado_lider')?.data ?? v.atualizadoEm
+      const liderFalou = ints.some((i) => i.data >= desde && i.autorPapel === 'lider')
+      if (!liderFalou) prazo = somarDias(desde, cfg.liderSemContatoDias)
+    }
+    return { quem, papel: 'Líder', prazo, atrasado: atrasou(prazo) }
+  }
+  return { papel: '', atrasado: false }
+}
+
+/** Dias sem contato: a MEDIDA ÚNICA de atraso das listas (último contato registrado, ou o cadastro). */
+export function diasSemContatoDe(v: Visitante, ints: readonly Interacao[], agora: Date = new Date()): number {
+  const ultimo = [...ints].map((i) => i.data).sort().pop() ?? v.dataCadastro
+  return Math.max(0, Math.floor((inicioDoDia(agora) - inicioDoDia(new Date(ultimo))) / DIA))
+}
+
+/**
+ * Situações em que "dias sem contato" importa (fora delas a lista mostra "—"): da chegada
+ * até o líder assumir. Depois, o líder acompanha no ritmo do grupo e a conta vira ruído.
+ */
+export function contaDiasSemContato(v: Pick<Visitante, 'status'>): boolean {
+  return ['novo', 'em_contato', 'aguardando_resposta', 'encaminhado_lider', 'visitou'].includes(v.status)
+}

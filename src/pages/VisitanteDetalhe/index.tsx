@@ -1,7 +1,9 @@
 import { useEffect, useRef, type ReactNode } from 'react'
 import { consolidadoresAtivos, interacoesDe, useAppState, usuarioPorId } from '../../store'
-import { estiloStatus, rotuloStatus, type Visitante } from '../../types'
-import { atualizarVisitante, linkWhatsApp, resolverCuidado, sinalizarCuidado } from '../../actions'
+import { estiloStatus, rotuloPapel, rotuloStatus, type Visitante } from '../../types'
+import { vezDe } from '../../fases'
+import ChipFase from '../../ChipFase'
+import { atualizarVisitante, linkWhatsApp, proximaAcao, resolverCuidado, sinalizarCuidado } from '../../actions'
 import { fmtDataVisita } from '../../cultos'
 import { podeVerCuidado, podeVerVisitante, useUsuarioAtualId, usuarioAtual } from '../../acesso'
 import { registrarAuditoria } from '../../auditoria'
@@ -93,6 +95,8 @@ function FichaCompleta({ id }: { id: string }) {
         </aside>
 
         <div className="ficha-principal">
+          <AgoraE v={v} />
+
           {v.flagCuidado && verCuidado && (
             <div className="alerta alerta-perigo">
               <IcoAlerta size={16} />
@@ -125,6 +129,39 @@ function FichaCompleta({ id }: { id: string }) {
   )
 }
 
+/* ================= Agora é com… (topo da ficha) ================= */
+// Responde em 3 segundos: QUEM age agora, O QUE fazer e ATÉ QUANDO (fases.ts → vezDe).
+// No celular vem logo abaixo do nome, antes de qualquer rolagem.
+function AgoraE({ v }: { v: Visitante }) {
+  const s = useAppState()
+  if (v.status === 'integrado' || v.status === 'encerrado') return null
+  const vez = vezDe(s, v, interacoesDe(s, v.id))
+  const acao = proximaAcao(s, v)
+  const papel = vez.papel === 'Líder' ? rotuloPapel('lider') : 'Integração'
+  const quem = vez.quem?.nome
+    ?? (vez.papel === 'Líder' ? `${s.config.termoGrupo?.trim() || 'Grupo'} sem líder` : 'Sem responsável')
+  const prazo = vez.prazo ? new Date(vez.prazo).toLocaleDateString('pt-BR', { weekday: 'short', day: '2-digit', month: '2-digit' }) : ''
+  return (
+    <div className={`card agora ${vez.atrasado ? 'agora-atrasado' : ''}`}>
+      <div className="agora-item">
+        <span>Agora é com</span>
+        <b className={vez.quem ? '' : 'ficha-falta'}>{quem}</b>
+        <small>{papel}</small>
+      </div>
+      <div className="agora-item agora-fazer">
+        <span>Fazer</span>
+        <b>{acao.titulo}</b>
+      </div>
+      {vez.prazo && (
+        <div className="agora-item">
+          <span>{vez.atrasado ? 'Atrasado desde' : 'Até'}</span>
+          <b>{prazo}</b>
+        </div>
+      )}
+    </div>
+  )
+}
+
 /* ================= Cartão da pessoa (topo da ficha) ================= */
 
 function CartaoPessoa({ v, verCuidado, compacto, children }: {
@@ -137,7 +174,7 @@ function CartaoPessoa({ v, verCuidado, compacto, children }: {
         <div className="ficha-pessoa-id">
           <h1 className="ficha-nome">{v.nome}</h1>
           <div className="ficha-chips">
-            <span className="chip-etapa" style={estiloStatus(v.status)}>{rotuloStatus(v.status)}</span>
+            <ChipFase v={v} detalhe />
             {v.flagCuidado && verCuidado && <span className="painel-chip painel-chip-crit">cuidado</span>}
             {v.flagMenorIdade && <span className="painel-chip painel-chip-warn">menor</span>}
           </div>
@@ -153,7 +190,7 @@ function CartaoPessoa({ v, verCuidado, compacto, children }: {
         {!compacto && verCuidado && (v.flagCuidado ? (
           <button className="btn btn-sec" onClick={() => resolverCuidado(v.id)}><IcoCheck size={15} /> Resolver cuidado</button>
         ) : (
-          <button className="btn btn-perigo" title="Sinalizar cuidado/crise" onClick={() => sinalizarCuidado(v.id)}>
+          <button className="btn btn-sec btn-cuidado" title="Sinalizar cuidado/crise" onClick={() => sinalizarCuidado(v.id)}>
             <IcoAlerta size={15} /> Sinalizar cuidado
           </button>
         ))}

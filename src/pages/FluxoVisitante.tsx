@@ -113,7 +113,7 @@ export default function FluxoVisitante() {
             <div className="fx-corpo">
               <h3>{p.titulo}{p.opcional && <small> opcional</small>}</h3>
               <dl>
-                <dt>Etapa no sistema</dt><dd>{p.etapas}</dd>
+                <dt>Fase</dt><dd>{p.etapas}</dd>
                 <dt>Quem faz</dt><dd>{p.quem}</dd>
                 <dt>O que acontece</dt><dd>{p.oQue}</dd>
                 <dt>Como avança</dt><dd>{p.avanca}</dd>
