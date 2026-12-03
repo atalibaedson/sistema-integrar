@@ -80,8 +80,8 @@ function secoes(termoGrupo: string): Secao[] {
       blocos: [
         { passos: [
           'Cadastro realizado — a pessoa chega pelo culto (o acolhedor cadastra) ou pelo QR code (ela mesma preenche).',
-          'Primeira semana de contatos — mensagens de segunda (acolhida), quarta (convite ao grupo) e sábado (celebração). O texto já vem pronto.',
-          `Encaminhado ao líder de ${termoGrupo} — quando a pessoa aceita visitar, o líder fala com ela ANTES da visita.`,
+          'Primeira semana de contatos — três mensagens em sequência: acolhida, convite ao grupo e convite para a celebração. Sem dia fixo: a ficha mostra até quando fazer o próximo. O texto já vem pronto.',
+          `Encaminhado ao líder — quando a pessoa aceita visitar (com a ${termoGrupo} escolhida), o líder fala com ela ANTES da visita.`,
           `Visita ao ${termoGrupo} — a pessoa participa de um encontro pela primeira vez.`,
           `Líder assume o acompanhamento — depois da visita, o líder confirma que assumiu e registra quando a pessoa começou a frequentar a ${termoGrupo}. A consolidação fica de apoio.`,
           'Batismo — etapa de quem ainda não é batizado. Quem já chegou batizado pula este passo.',

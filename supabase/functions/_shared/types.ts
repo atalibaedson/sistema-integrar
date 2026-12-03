@@ -230,9 +230,20 @@ export interface Visitante {
    *  dos estados salvos antes dessa separação. Não usar em código novo. */
   dataBatismoMembresia?: string
   observacoes?: string
+  // Voltou à igreja: a pessoa se cadastrou de novo (QR code ou equipe) com o mesmo WhatsApp.
+  // A ficha nova fica encerrada como duplicada; o retorno é anotado AQUI, na ficha original
+  // (ver retornos.ts). `fichaId` = a ficha duplicada — torna a anotação idempotente.
+  retornos?: RetornoVisitante[]
   historicoStatus: MudancaStatus[]
   criadoEm: string
   atualizadoEm: string
+}
+
+export interface RetornoVisitante {
+  fichaId: string
+  em: string // ISO — quando se cadastrou de novo
+  culto?: string
+  origem: Origem
 }
 
 export interface Interacao {
@@ -402,12 +413,12 @@ export const STATUS_LABEL: Record<Status, string> = {
   aguardando_resposta: 'Aguardando resposta',
   encaminhado_lider: 'Encaminhado ao líder',
   visitou: 'Visitou',
-  transferido: 'Transferido',
+  transferido: 'Líder assumiu',
   batismo: 'Batismo',
   integrado: 'Membro',
   em_espera: 'Em espera',
   recusou: 'Recusou',
-  encerrado: 'Encerrado / Inválido',
+  encerrado: 'Encerrado',
 }
 
 export const STATUS_COR: Record<Status, string> = {
@@ -452,7 +463,6 @@ export function aplicarRotulos(cfg: {
 export function rotuloStatus(st: Status): string {
   const personalizado = rotulosStatusAtuais[st]?.trim()
   if (personalizado) return personalizado
-  if (st === 'encaminhado_lider') return `Encaminhado ao líder de ${termoGrupoAtual}`
   return STATUS_LABEL[st]
 }
 
@@ -463,7 +473,6 @@ export function rotuloPapel(p: Papel): string {
 
 /** O rótulo padrão de fábrica — mostrado como placeholder na configuração. */
 export function rotuloStatusPadrao(st: Status): string {
-  if (st === 'encaminhado_lider') return `Encaminhado ao líder de ${termoGrupoAtual}`
   return STATUS_LABEL[st]
 }
 
@@ -488,9 +497,9 @@ export function rotuloTipoInteracao(t: TipoInteracao): string {
 }
 
 export const GRAU_LABEL: Record<GrauAbertura, string> = {
-  alto: 'Alto',
-  medio: 'Médio',
-  baixo: 'Baixo',
+  alto: 'Alta', // qualifica "abertura" (feminino)
+  medio: 'Média',
+  baixo: 'Baixa',
   sem_resposta: 'Sem resposta',
 }
 

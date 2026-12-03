@@ -52,6 +52,11 @@ aprovação de conta e aplica a identidade da igreja (cores + rótulos).
 - `actions.ts` — regras de negócio: cadastrar visitante/integrante, registrar
   interação, mudar status, aprovar conta, batismo/membresia, próxima ação sugerida.
 - `machine.ts` — máquina de estados do visitante (transições permitidas do funil).
+- `retornos.ts` — visitante que **volta** (PURO): cadastro repetido (mesmo WhatsApp) não vira ficha nova; vira um
+  `retorno` na ficha original (reabre em_espera/recusou e gera o aviso `voltou`). A equipe anota direto
+  (`cadastrarVisitante`); o QR chega como ficha `encerrado` (SQL `anexar_visitante`) e `aplicarRetornos` (em
+  `executarAutomacoes`) a converte. "Não quero contato" no cadastro → nasce `em_espera`. Sem dias fixos de contato:
+  o prazo do próximo contato sai de Configurações → Avisos. Encaminhar ao líder exige Conexão escolhida.
 - `campos.tsx` — componentes de formulário compartilhados (Escolha, BotaoSalvar,
   SeletorData) usados pelo autocadastro público e pelo cadastro da equipe.
 

@@ -213,7 +213,7 @@
     <span><b>Igreja Família Extraordinária</b><small>Integração de visitantes</small></span>
   </div>
   <div class="capa-meio">
-    <div class="capa-tipo">Manual do usuário · versão 2.12</div>
+    <div class="capa-tipo">Manual do usuário · versão 2.13</div>
     <h1>Integração de Visitantes</h1>
     <p class="capa-sub">O guia completo, passo a passo, para quem vai usar o sistema pela primeira vez — do primeiro acesso ao acompanhamento de cada pessoa até a recepção como membro.</p>
     <div class="capa-trilha"><span>Visitou</span><i>›</i><span>Contato</span><i>›</i><span>Conexão</span><i>›</i><span class="fim">Família</span></div>
@@ -538,9 +538,9 @@
   <table>
     <thead><tr><th>Passo</th><th>O que acontece</th><th>Quem faz</th></tr></thead>
     <tr><td><span class="num-jornada">1</span>Cadastro</td><td>A pessoa é cadastrada no culto ou se cadastra pelo QR code.</td><td>Acolhedor ou o próprio visitante</td></tr>
-    <tr><td><span class="num-jornada">2</span>1ª semana</td><td>Três contatos pelo WhatsApp: segunda (aproximação), quarta (convite ao grupo) e sábado (convite para a celebração). O texto vem pronto.</td><td>Integrador pós-culto</td></tr>
-    <tr><td><span class="num-jornada">3</span>Entrega</td><td>A pessoa aceitou conhecer o grupo: o contato passa ao líder, que fala com ela <b>antes</b> da visita.</td><td>Integrador → Líder</td></tr>
-    <tr><td><span class="num-jornada">4</span>Visita</td><td>A pessoa participa do grupo pela primeira vez.</td><td>Líder</td></tr>
+    <tr><td><span class="num-jornada">2</span>1ª semana</td><td>Três contatos pelo WhatsApp: a acolhida, o convite para o grupo e o convite para a celebração. Não há dia fixo: a ficha mostra até quando fazer o próximo contato, e o texto vem pronto.</td><td>Integrador pós-culto</td></tr>
+    <tr><td><span class="num-jornada">3</span>Entrega</td><td>A pessoa aceitou conhecer o grupo e o grupo dela foi escolhido: o contato passa ao líder, que fala com ela <b>antes</b> da visita.</td><td>Integrador → Líder</td></tr>
+    <tr><td><span class="num-jornada">4</span>Visita</td><td>O líder recebe a pessoa no grupo pela primeira vez.</td><td>Líder</td></tr>
     <tr><td><span class="num-jornada">5</span>Líder assume</td><td>O líder confirma que assumiu o acompanhamento e registra quando a pessoa começou a frequentar.</td><td>Líder</td></tr>
     <tr><td><span class="num-jornada">6</span>Batismo</td><td>Para quem ainda não é batizado. Quem já é batizado pula este passo.</td><td>Líder e Pastores</td></tr>
     <tr><td><span class="num-jornada">7</span>Membro</td><td>A pessoa é recebida como membro: a jornada está concluída.</td><td>Líder e Pastores</td></tr>
@@ -550,9 +550,9 @@
   <h4>Situações fora do caminho</h4>
   <table>
     <thead><tr><th>Etapa</th><th>Quando acontece</th></tr></thead>
-    <tr><td><span class="chip chip-cinza">Em espera</span></td><td>A pessoa ficou <b>14 dias sem responder</b> (prazo ajustável pela Gestão). O sistema move sozinho. Envie apenas informativos; se ela responder, registre o contato e o fluxo volta.</td></tr>
+    <tr><td><span class="chip chip-cinza">Em espera</span></td><td>A pessoa ficou <b>14 dias sem responder</b> (prazo ajustável pela Gestão) ou marcou no cadastro que <b>não quer receber contato</b>. Envie apenas informativos; se ela responder ou voltar à igreja, o fluxo recomeça.</td></tr>
     <tr><td><span class="chip chip-crit">Recusou</span></td><td>A pessoa pediu para não ser mais contatada. Os contatos param, com gentileza. Se um dia ela voltar a responder, registre e o caminho reabre.</td></tr>
-    <tr><td><span class="chip chip-cinza">Encerrado</span></td><td>Cadastro inválido ou repetido, ou visitante de passagem (de outra cidade).</td></tr>
+    <tr><td><span class="chip chip-cinza">Encerrado</span></td><td>Cadastro sem WhatsApp válido, ou visitante de passagem (de outra cidade).</td></tr>
   </table>
 </section>
 
@@ -572,7 +572,9 @@
       </ol>
     </div>
   </div>
-  <div class="caixa atencao"><b>Aviso amarelo de “Já existe um cadastro”?</b><p>Ao digitar o WhatsApp ou o e-mail, o sistema confere se a pessoa já está cadastrada. Se aparecer o aviso, toque em <b>Abrir a ficha existente</b> em vez de cadastrar de novo.</p></div>
+  <div class="caixa atencao"><b>Aviso amarelo de “Já existe um cadastro”?</b><p>Ao digitar o WhatsApp ou o e-mail, o sistema confere se a pessoa já está cadastrada. Se for a mesma pessoa, toque em <b>Abrir a ficha existente</b>. Se cadastrar assim mesmo, <b>não nasce outra ficha</b>: o sistema anota na ficha que já existe que a pessoa voltou à igreja (veja “Quando o visitante volta”, abaixo).</p></div>
+  <div class="caixa dica"><b>Quando o visitante volta.</b><p>Se alguém que já tem ficha se cadastra de novo, pela equipe ou pelo QR code, o sistema anota <b>“voltou à igreja”</b> na ficha original e avisa o responsável: é a melhor hora para um contato. Se a pessoa estava <span class="chip chip-cinza">Em espera</span> ou tinha <span class="chip chip-crit">Recusado</span>, o acompanhamento recomeça sozinho.</p></div>
+  <div class="caixa dica"><b>“Não quero receber contato.”</b><p>Se a pessoa marcar que não quer ser contatada, a ficha já nasce <span class="chip chip-cinza">Em espera</span>: ninguém é cobrado por contatos, e a ficha mostra o aviso para mandar apenas informativos.</p></div>
   <div class="caixa dica"><b>Sugestão de grupo.</b><p>Com o bairro e o estado civil preenchidos, aparece uma caixa azul com o grupo sugerido (por proximidade e perfil). A escolha final é feita depois, na ficha.</p></div>
   <p>Depois de cadastrar, você é levado direto para a ficha da pessoa. Se você é <b>Acolhedor</b>, aparece a confirmação “foi cadastrado(a)!” e o formulário fica limpo para o próximo visitante.</p>
 </section>
@@ -655,7 +657,7 @@
       <h4>Parte A · Enviar a mensagem</h4>
       <ol class="passos">
         <li>Abra a ficha da pessoa (pelo Painel, pela lista de Visitantes ou pelas Ações de hoje).</li>
-        <li>No cartão do passo atual, veja os três contatos da semana: <b>Seg · Aproximação</b>, <b>Qua · Convite ao grupo</b> e <b>Sáb · Celebração</b>. Os já feitos ficam com um ✓ verde.</li>
+        <li>No cartão do passo atual, veja os três contatos da semana: <b>1 Acolhida</b>, <b>2 Convite para o grupo</b> e <b>3 Convite para a celebração</b>. Os já feitos ficam com um ✓ verde. Logo abaixo, o prazo do <b>próximo contato</b> (fica vermelho quando atrasa).</li>
         <li>Confira a <b>mensagem pronta</b>. Se houver mais de um modelo, escolha no seletor acima do texto.</li>
         <li>Toque em <span class="bt bt-whats">1. Enviar mensagem</span>. O WhatsApp abre com o texto já escrito: revise, ajuste se quiser e envie.</li>
       </ol>
@@ -674,9 +676,9 @@
   </ol>
   <table>
     <thead><tr><th>Opção</th><th>Quando escolher</th><th>O que o sistema faz</th></tr></thead>
-    <tr><td>Quer visitar o grupo!</td><td>A pessoa aceitou conhecer o grupo.</td><td>Encaminha ao líder (passo 3).</td></tr>
+    <tr><td>Quer visitar o grupo!</td><td>A pessoa aceitou conhecer o grupo.</td><td>Pede o grupo que ela vai visitar (se ainda não houver) e encaminha ao líder (passo 3).</td></tr>
     <tr><td>Respondeu, a conversa continua</td><td>Conversou, mas ainda não decidiu.</td><td>Registra e segue nos contatos da semana.</td></tr>
-    <tr><td>Não respondeu</td><td>Você mandou mensagem e não teve retorno.</td><td>Registra a tentativa <b>na hora</b>, sem mais perguntas. Tente de novo no próximo dia do fluxo.</td></tr>
+    <tr><td>Não respondeu</td><td>Você mandou mensagem e não teve retorno.</td><td>Registra a tentativa <b>na hora</b>, sem mais perguntas. Tente de novo no próximo contato.</td></tr>
     <tr><td>Pediu para parar</td><td>A pessoa não quer mais ser contatada.</td><td>Encerra os contatos com gentileza; a porta segue aberta.</td></tr>
     <tr><td>Situação de cuidado/crise</td><td>A conversa revelou sofrimento ou urgência.</td><td>Sinaliza a liderança sem interromper o registro.</td></tr>
   </table>
@@ -690,14 +692,15 @@
   <h4>Passo 3 · Entrega ao líder</h4>
   <ol class="passos">
     <li>Quando a pessoa aceita visitar o grupo, a ficha mostra <b>“Entrega ao líder do grupo”</b>, com o nome do líder.</li>
-    <li>Confira se o <b>grupo designado</b> está certo em “Quem acompanha”. O líder do grupo passa a ver a pessoa no Painel do líder.</li>
+    <li>Confira se o <b>grupo designado</b> está certo em “Quem acompanha”. Sem grupo escolhido, a ficha pede a escolha antes de encaminhar. O líder do grupo passa a ver a pessoa no Painel do líder.</li>
     <li>Toque em <span class="bt bt-whats">1. Passar contato ao líder</span>: abre o WhatsApp <b>do líder</b> com a mensagem pronta e o contato da pessoa. Revise e envie.</li>
     <li>O líder fala com a pessoa <b>antes</b> da visita, para que ela chegue esperada.</li>
-    <li>Quando a pessoa visitar o grupo, toque em <span class="bt">2. … visitou o grupo</span>.</li>
   </ol>
-  <h4>Passo 4 · O líder assume</h4>
-  <p>Depois da visita, o líder confirma que assumiu tocando em <span class="bt">O líder confirmou que assumiu</span>. Se ainda não assumiu, toque em <span class="bt bt-sec">Ainda não assumiu — aguardando</span> e escreva o motivo. A pessoa fica <span class="chip chip-cinza">Em espera</span>, com o motivo guardado no histórico.</p>
-  <h4>Passo 5 · Acompanhamento do líder</h4>
+  <h4>Passo 4 · Visita ao grupo</h4>
+  <p>Quando a pessoa visitar o grupo, toque em <span class="bt">2. … visitou o grupo</span>.</p>
+  <h4>Passo 5 · O líder assume</h4>
+  <p>A ficha mostra <b>“… visitou o grupo: falta o líder assumir”</b>. Depois da visita, o líder confirma que assumiu tocando em <span class="bt">O líder confirmou que assumiu</span>. Se ainda não assumiu, toque em <span class="bt bt-sec">Ainda não assumiu — aguardando</span> e escreva o motivo. A pessoa fica <span class="chip chip-cinza">Em espera</span>, com o motivo guardado no histórico.</p>
+  <h4>Depois: acompanhamento do líder</h4>
   <p>Daqui em diante o líder registra as novidades em <span class="bt bt-sec">Registrar contato / novidade sobre…</span>. Se a pessoa parar de frequentar, use <span class="bt bt-sec">… parou de frequentar</span>: ela volta para o acompanhamento do time de integração.</p>
 </section>
 
@@ -800,6 +803,7 @@
     <tr><td>1º contato atrasado</td><td>2 dias sem nenhum contato registrado.</td><td>O responsável (e sobe, veja abaixo)</td></tr>
     <tr><td>Contato pendente</td><td>4 dias sem registrar contato enquanto a pessoa está em “Em contato” ou “Aguardando resposta”.</td><td>O responsável (e sobe)</td></tr>
     <tr><td>Líder ainda não falou</td><td>3 dias com a pessoa encaminhada ao líder e nenhum contato do líder.</td><td>O líder (e sobe ao responsável e à Gestão)</td></tr>
+    <tr><td>Visitante voltou à igreja</td><td>Quem já tinha ficha se cadastrou de novo e ainda está no início da jornada. Avisa na hora, por 7 dias, até alguém registrar um contato.</td><td>O responsável (sem responsável, a Gestão)</td></tr>
     <tr><td>Resposta recebida</td><td>Outra pessoa (por exemplo, o líder) registrou uma resposta do visitante nos últimos 2 dias.</td><td>O responsável</td></tr>
     <tr><td>Vai para “Em espera”</td><td>Faltam 3 dias para o prazo de silêncio terminar. Ainda dá tempo de um último contato.</td><td>O responsável</td></tr>
     <tr><td>Cuidado / crise</td><td>Caso de cuidado sem registro. A primeira vez avisa na hora; depois, 1 dia sem registro.</td><td>Pastores e o responsável</td></tr>

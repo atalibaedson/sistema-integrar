@@ -36,6 +36,11 @@ export default function Jornada() {
       setErro(`"${rotuloStatus(v.status)}" não pode ir direto para "${rotuloStatus(destino)}". Para corrigir um engano, abra a ficha e use "Corrigir status".`)
       return
     }
+    // Encaminhar ao líder exige um grupo: sem ele, não há líder para receber o contato
+    if (destino === 'encaminhado_lider' && !v.conexaoId) {
+      setErro(`${v.nome} ainda não tem ${s.config.termoGrupo?.trim() || 'Conexão'}. Abra a ficha e escolha o grupo antes de encaminhar ao líder.`)
+      return
+    }
     setErro('')
     mudarStatus(v.id, destino, `Movido no quadro da jornada (${rotuloStatus(v.status)} → ${rotuloStatus(destino)})`)
   }

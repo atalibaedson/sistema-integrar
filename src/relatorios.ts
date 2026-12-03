@@ -75,7 +75,7 @@ const DEF_FUNIL: { chave: string; rotulo: string; statuses: Status[]; cor: strin
   { chave: 'contato', rotulo: 'Fizeram 1º contato', statuses: ['em_contato', 'aguardando_resposta', 'em_espera', 'encaminhado_lider', 'visitou', 'transferido', 'batismo', 'integrado'], cor: '#0ea5e9' },
   { chave: 'encaminhado', rotulo: 'Encaminhados ao líder', statuses: ['encaminhado_lider', 'visitou', 'transferido', 'batismo', 'integrado'], cor: '#8b5cf6' },
   { chave: 'visitou', rotulo: 'Visitaram a Conexão', statuses: ['visitou', 'transferido', 'batismo', 'integrado'], cor: '#14b8a6' },
-  { chave: 'transferido', rotulo: 'Transferidos ao líder', statuses: ['transferido', 'batismo', 'integrado'], cor: '#10b981' },
+  { chave: 'transferido', rotulo: 'Líder assumiu', statuses: ['transferido', 'batismo', 'integrado'], cor: '#10b981' },
   // O batismo NÃO entra no funil: é etapa opcional (só de quem não é batizado),
   // então contá-lo aqui faria a taxa de conversão mentir para quem já chegou
   // batizado. Ele tem bloco próprio — ver `resumoBatismo`.

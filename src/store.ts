@@ -5,6 +5,7 @@ import { aplicarTransicao, diasDesde } from './machine'
 import { diaSemanaDoCulto, gerarOcorrencias } from './cultos'
 import { baixarConexoesPublicas, baixarConfigPublica, baixarEstado, baixarEstadoComVersao, enviarEstado, esperarSessaoPronta, getConfigNuvem, gravarEstadoCondicional, setConfigNuvem, type ConexaoPublica, type ConfigNuvem } from './nuvem'
 import { mesclarEstados } from './mesclar'
+import { aplicarRetornos } from './retornos'
 import { limparCopiasDaFicha } from './regras-cadastro-unico'
 import { PALETA_IFE, atualizarPaletaAntiga } from './tema'
 import { getUsuarioAtualId } from './acesso'
@@ -841,13 +842,18 @@ export function semAtualizacao(s: AppState, v: Visitante): boolean {
 // ---- Automações (seção 13) ----
 
 // Contador de silêncio: N dias sem resposta → Em espera (prazo configurável)
-export function executarAutomacoes(s: AppState): AppState {
+export function executarAutomacoes(entrada: AppState): AppState {
+  // Quem voltou à igreja (cadastro repetido) reabre a ficha original — ver retornos.ts
+  const s = aplicarRetornos(entrada)
   const prazo = s.config?.prazoEsperaDias ?? 14
   const visitantes = s.visitantes.map((v) => {
     if (v.status !== 'em_contato' && v.status !== 'aguardando_resposta') return v
-    const base = s.interacoes
+    // O silêncio conta da última resposta — ou da última vez que a pessoa VOLTOU à igreja
+    const ultimaResposta = s.interacoes
       .filter((i) => i.visitanteId === v.id && i.respondeu)
       .sort((a, b) => b.data.localeCompare(a.data))[0]?.data ?? v.dataCadastro
+    const ultimoRetorno = (v.retornos ?? []).map((r) => r.em).sort().pop() ?? ''
+    const base = ultimoRetorno > ultimaResposta ? ultimoRetorno : ultimaResposta
     if (diasDesde(base) >= prazo) {
       return aplicarTransicao(v, 'em_espera', `${prazo} dias sem resposta (automático)`, true)
     }

@@ -68,14 +68,14 @@ export function montarFluxo(cfg: ConfigIgreja): FluxoVisitante {
     passos: [
       passo(1, 'Chegada e cadastro', ['novo'], {
         quem: `${acolhedor} ou o próprio visitante`,
-        oQue: `A pessoa é cadastrada no culto ou se cadastra sozinha pelo QR code. O sistema confere se o cadastro não é repetido, define um responsável e sugere um grupo (${termo}) pela região.`,
+        oQue: `A pessoa é cadastrada no culto ou se cadastra sozinha pelo QR code. O sistema define um responsável e sugere um grupo (${termo}) pela região. Quem já tem ficha não ganha outra: o sistema anota que a pessoa voltou à igreja e avisa quem acompanha. Quem pede para não receber contato fica em espera, só com informativos.`,
         avanca: 'Quando o primeiro contato é registrado.',
         prazo: prazoDe(`Primeiro contato em até ${plural(al.primeiroContatoDias, 'dia', 'dias')}.`),
       }),
       passo(2, 'Primeira semana', ['em_contato', 'aguardando_resposta'], {
         quem: integrador,
-        oQue: 'Três contatos pelo WhatsApp, com a mensagem já pronta: aproximação, convite para conhecer o grupo e convite para a celebração. Cada contato é registrado na ficha.',
-        avanca: 'Quando a pessoa aceita conhecer o grupo.',
+        oQue: 'Três contatos pelo WhatsApp, em sequência e com a mensagem já pronta: acolhida, convite para conhecer o grupo e convite para a celebração. Não há dia da semana fixo: a ficha mostra até quando fazer o próximo. Cada contato é registrado na ficha.',
+        avanca: 'Quando a pessoa aceita conhecer o grupo (e o grupo dela está escolhido).',
         prazo: prazoDe(`O sistema avisa se passar ${plural(al.intervaloContatoDias, 'dia', 'dias')} sem contato.`),
       }),
       passo(3, 'Entrega ao líder', ['encaminhado_lider'], {

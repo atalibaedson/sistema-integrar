@@ -50,7 +50,7 @@ export function alertasConfig(cfg?: { alertas?: Partial<ConfigAlertas> }): Confi
 export type TipoAlerta =
   | 'sem_responsavel' | 'novo_para_voce' | 'primeiro_contato' | 'contato_vencido'
   | 'lider_sem_contato' | 'resposta_recebida' | 'quase_em_espera' | 'cuidado'
-  | 'equipe_parada' | 'acolhedor_parado' | 'culto_sem_cadastro'
+  | 'equipe_parada' | 'acolhedor_parado' | 'culto_sem_cadastro' | 'voltou'
 
 // Mesmos tons das etiquetas do Painel (.painel-ico-*, .painel-chip-*)
 export type Gravidade = 'crit' | 'warn' | 'gold' | 'acc'
@@ -78,6 +78,10 @@ const DIA_MS = 86_400_000
 const ATIVAS: Status[] = [
   'novo', 'em_contato', 'aguardando_resposta', 'encaminhado_lider', 'visitou', 'transferido', 'batismo',
 ]
+// "Voltou à igreja" fica no ar por até 7 dias (ou até alguém registrar um contato)
+const DIAS_AVISO_VOLTOU = 7
+const INICIO_DA_JORNADA: Status[] = ['novo', 'em_contato', 'aguardando_resposta']
+
 // Mesma regra do "ficha parada" do Painel (PRAZO_ATUALIZACAO_DIAS em store.ts)
 const DIAS_FICHA_PARADA = 7
 
@@ -206,6 +210,22 @@ export function calcularAlertas(s: AppState, agora: Date = new Date()): Alerta[]
       continue
     }
 
+    // Voltou à igreja (cadastrou-se de novo; ver retornos.ts): a melhor hora para um contato.
+    // Some quando alguém registra um contato depois do retorno.
+    // Só é novidade para quem está no começo (ou tinha se afastado e foi reaberto): quem já está
+    // com o líder e preencheu o QR de novo fica só com a anotação na ficha.
+    const voltou = (v.retornos ?? []).slice().sort((a, b) => b.em.localeCompare(a.em))[0]
+    if (voltou && INICIO_DA_JORNADA.includes(v.status) && diasEntre(voltou.em, agora) <= DIAS_AVISO_VOLTOU && !ints.some((i) => i.data > voltou.em)) {
+      const dias = diasEntre(voltou.em, agora)
+      out.push({
+        chave: `voltou:${v.id}:${voltou.fichaId}`, tipo: 'voltou', gravidade: 'gold', visitanteId: v.id, rota,
+        titulo: `${nome} voltou à igreja`,
+        detalhe: `Cadastrou-se de novo ${quando(dias)}${voltou.culto ? ` (${voltou.culto})` : ''}. É a melhor hora para um contato.`,
+        destinatarios: resp ? [resp] : gestao(s).map((u) => u.id), nivel: 0, dias, imediato: true,
+      })
+      continue
+    }
+
     // Sem responsável: ninguém assumiu — vai para a Gestão
     if (!resp) {
       if (v.status !== 'novo' && v.status !== 'em_contato' && v.status !== 'aguardando_resposta') continue
@@ -259,7 +279,9 @@ export function calcularAlertas(s: AppState, agora: Date = new Date()): Alerta[]
       }
 
       // Perto de ir para "Em espera" (silêncio do visitante)
-      const ultimaResposta = ints.find((i) => i.respondeu)?.data ?? v.dataCadastro
+      const respondeuEm = ints.find((i) => i.respondeu)?.data ?? v.dataCadastro
+      const voltouEm = (v.retornos ?? []).map((r) => r.em).sort().pop() ?? ''
+      const ultimaResposta = voltouEm > respondeuEm ? voltouEm : respondeuEm // voltar à igreja também conta
       const silencio = diasEntre(ultimaResposta, agora)
       const prazoEspera = s.config?.prazoEsperaDias ?? 14
       if (cfg.avisoEsperaDias > 0 && silencio >= prazoEspera - cfg.avisoEsperaDias && silencio < prazoEspera) {
@@ -432,6 +454,7 @@ const ROTULO_TIPO: Record<TipoAlerta, [string, string]> = {
   equipe_parada: ['alerta de equipe parada', 'alertas de equipe parada'],
   acolhedor_parado: ['pessoa com fichas paradas', 'pessoas com fichas paradas'],
   culto_sem_cadastro: ['culto sem cadastro', 'cultos sem cadastro'],
+  voltou: ['visitante que voltou à igreja', 'visitantes que voltaram à igreja'],
 }
 
 export function textoPush(alertas: Alerta[]): { titulo: string; corpo: string } {

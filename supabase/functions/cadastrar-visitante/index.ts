@@ -60,6 +60,9 @@ Deno.serve(async (req) => {
   const whats = so_digitos(whatsapp)
   const whatsValido = whats.length >= 10
   const agora = new Date().toISOString()
+  // Disse que NÃO quer contato: entra em espera (só informativos), como no cadastro pela equipe
+  const semContato = whatsValido && corpo.desejaContato === false
+  const statusInicial = !whatsValido ? 'encerrado' : semContato ? 'em_espera' : 'novo'
 
   // Monta a ficha no mesmo formato do app (types.ts / cadastrarVisitante).
   // A sugestão de Conexão e o responsável NÃO são definidos aqui — a Gestão da
@@ -71,7 +74,7 @@ Deno.serve(async (req) => {
     whatsapp,
     dataCadastro: agora,
     origem: 'qr_code',
-    status: whatsValido ? 'novo' : 'encerrado',
+    status: statusInicial,
     dataNascimento: texto(corpo.dataNascimento),
     situacaoCivil: texto(corpo.situacaoCivil),
     endereco: texto(corpo.endereco),
@@ -93,10 +96,11 @@ Deno.serve(async (req) => {
     consentimentoLgpdData: agora,
     historicoStatus: [{
       de: null,
-      para: whatsValido ? 'novo' : 'encerrado',
+      para: statusInicial,
       data: agora,
-      motivo: whatsValido ? 'Autocadastro (QR code)' : 'Triagem: WhatsApp inválido',
-      automatica: !whatsValido,
+      motivo: !whatsValido ? 'Triagem: WhatsApp inválido'
+        : semContato ? 'Autocadastro (QR code) — pediu para não receber contato (só informativos)' : 'Autocadastro (QR code)',
+      automatica: !whatsValido || semContato,
     }],
     criadoEm: agora,
     atualizadoEm: agora,

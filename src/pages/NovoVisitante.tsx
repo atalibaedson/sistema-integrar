@@ -9,6 +9,7 @@ import {
 import { Escolha, SeletorData, SIM_NAO } from '../campos'
 import { soAcolhedor, useUsuarioAtualId, usuarioAtual } from '../acesso'
 import { navegar } from '../router'
+import { toast } from '../toast'
 import {
   IcoAlerta, IcoCadeado, IcoCheck, IcoCoracao, IcoIgreja, IcoLampada, IcoMapa, IcoMensagem, IcoQr, IcoUsuario,
 } from '../icones'
@@ -49,6 +50,7 @@ export default function NovoVisitante() {
   const [consentimento, setConsentimento] = useState(false)
   const [avisos, setAvisos] = useState<string[]>([])
   const [sucesso, setSucesso] = useState<string | null>(null) // nome do último cadastrado (acolhedor)
+  const [notaSucesso, setNotaSucesso] = useState('') // a pessoa já tinha ficha (voltou / mesmo culto)
 
   async function buscarCep(nums: string) {
     setBuscandoCep(true)
@@ -121,8 +123,11 @@ export default function NovoVisitante() {
       const nomeCad = r.visitante.nome
       limparForm()
       setSucesso(nomeCad)
+      setNotaSucesso(r.jaTinhaFicha ? r.avisos[0] ?? '' : '')
       return
     }
+    // já tinha ficha: abre a que existe (com o retorno anotado), não uma nova
+    if (r.jaTinhaFicha) toast(r.avisos[0] ?? 'Esta pessoa já tinha ficha.', 'info')
     navegar(`/visitante/${r.visitante.id}`)
   }
 
@@ -132,9 +137,9 @@ export default function NovoVisitante() {
         <h1 className="titulo-pagina">Novo visitante</h1>
         <div className="card" style={{ maxWidth: 640, textAlign: 'center', padding: '32px 24px' }}>
           <div className="sucesso-selo"><IcoCheck size={28} /></div>
-          <h3 style={{ fontSize: 18 }}>{sucesso} foi cadastrado(a)!</h3>
+          <h3 style={{ fontSize: 18 }}>{notaSucesso ? `${sucesso} já tinha cadastro` : `${sucesso} foi cadastrado(a)!`}</h3>
           <p style={{ color: 'var(--text-2)', maxWidth: 380, margin: '6px auto 20px' }}>
-            Prontinho — a equipe de consolidação assume daqui e faz o primeiro contato. Obrigado por acolher!
+            {notaSucesso || 'Prontinho — a equipe de consolidação assume daqui e faz o primeiro contato. Obrigado por acolher!'}
           </p>
           <button className="btn" onClick={() => setSucesso(null)}>Cadastrar outro visitante</button>
         </div>
@@ -184,7 +189,8 @@ export default function NovoVisitante() {
               <IcoAlerta size={16} /><div>
                 <b>Já existe um cadastro com esse {duplicado.whatsapp.replace(/\D/g, '') === whatsapp.replace(/\D/g, '') ? 'WhatsApp' : 'e-mail'}:</b>{' '}
                 {duplicado.nome} (status: {rotuloStatus(duplicado.status)}).{' '}
-                <a href={`#/visitante/${duplicado.id}`} style={{ color: 'inherit', fontWeight: 700 }}>Abrir a ficha existente</a> em vez de cadastrar de novo.
+                <a href={`#/visitante/${duplicado.id}`} style={{ color: 'inherit', fontWeight: 700 }}>Abrir a ficha existente</a>.
+                Se cadastrar assim mesmo, não nasce outra ficha: o sistema anota na que existe que a pessoa voltou à igreja.
               </div>
             </div>
           )}

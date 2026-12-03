@@ -2,6 +2,7 @@
 import type { AppState, HorarioContato, Interacao, Origem, Papel, SituacaoBatismo, SituacaoCivil, Status, StatusAcesso, Usuario, Visitante } from './types'
 import { rotuloPapel, SITUACAO_BATISMO_LABEL } from './types'
 import { aplicarTransicao, mesesDesde } from './machine'
+import { anotarRetorno, ehRetorno, fichaOriginal, retornoRecente } from './retornos'
 import { comExclusoes, consolidadoresAtivos, estadoEhVirgem, getEstado, interacoesDe, primeiraGestaoIntegracao, setEstado, sincronizarAgora, uid } from './store'
 import { registrarAuditoria } from './auditoria'
 import { getUsuarioAtualId, usuarioAtual } from './acesso'
@@ -41,6 +42,8 @@ export interface ResultadoTriagem {
   visitante: Visitante
   avisos: string[]
   duplicadoDe?: Visitante
+  // a pessoa já tinha ficha: não nasce outra; `visitante` é a ficha que já existia
+  jaTinhaFicha?: 'voltou' | 'mesmo_culto'
 }
 
 export function normalizarWhats(w: string): string {
@@ -157,10 +160,32 @@ export function cadastrarVisitante(input: NovoVisitanteInput): ResultadoTriagem 
     avisos.push(`Atenção: o e-mail informado já está no cadastro de "${mesmoEmail.nome}".`)
   }
 
+  // Já tem ficha (mesmo WhatsApp): não cria outra encerrada como antes — a ficha que já
+  // existe é a da pessoa. Se ela veio num culto de outro dia, é um RETORNO: fica anotado lá
+  // (volta para o contato se estava em espera) e quem acompanha é avisado.
+  const original = duplicadoDe ? fichaOriginal(s.visitantes, whats) ?? duplicadoDe : undefined
+  if (original) {
+    const primeiro = original.nome.split(' ')[0]
+    if (!ehRetorno(original, agora)) {
+      return { visitante: original, duplicadoDe, jaTinhaFicha: 'mesmo_culto', avisos: [`${original.nome} já foi cadastrado(a) neste culto. Esta é a ficha que já existia.`] }
+    }
+    const anotado = anotarRetorno(original, { fichaId: `equipe-${uid()}`, em: agora, culto: input.cultoPrimeiraVisita, origem: input.origem })
+    setEstado((st) => ({ ...st, visitantes: st.visitantes.map((v) => (v.id === original.id ? anotado : v)) }))
+    registrarAuditoria('↩️ Registrou que o visitante voltou à igreja', {
+      alvoTipo: 'visitante', alvoId: original.id, alvoNome: original.nome,
+      detalhe: `Cadastrado de novo${input.cultoPrimeiraVisita ? ` no culto ${input.cultoPrimeiraVisita}` : ''}; a ficha que já existia foi mantida`,
+    })
+    return { visitante: anotado, duplicadoDe, jaTinhaFicha: 'voltou', avisos: [`${primeiro} já tinha cadastro: registramos que voltou à igreja e avisamos quem acompanha.`] }
+  }
+
   if (input.flagMenorIdade) avisos.push('Menor de idade — o contato deve ser feito com o responsável.')
   if (input.flagOutraCidade) avisos.push('Visitante de passagem — acolhimento pontual, sem entrar na semana.')
+  if (input.desejaContato === false) avisos.push('Pediu para não receber contato — fica em espera, só com informativos.')
 
-  const encerrar = !whatsValido || !!duplicadoDe || input.flagOutraCidade
+  const encerrar = !whatsValido || input.flagOutraCidade
+  // Disse no cadastro que NÃO quer contato: entra no acompanhamento leve (só informativos),
+  // em vez de receber a sequência de mensagens. Se procurar a igreja, o contato recomeça.
+  const semContato = !encerrar && input.desejaContato === false
   // Aparelho que ainda não baixou os dados da igreja (ex.: celular do visitante
   // abrindo o QR code) só tem equipe/grupos de EXEMPLO. Ligar o cadastro a eles
   // faria os exemplos entrarem nos dados reais na mesclagem — melhor deixar sem
@@ -185,7 +210,7 @@ export function cadastrarVisitante(input: NovoVisitanteInput): ResultadoTriagem 
     cultoPrimeiraVisita: input.cultoPrimeiraVisita,
     dataPrimeiraVisita: input.dataPrimeiraVisita,
     comoConheceu: input.comoConheceu,
-    status: encerrar ? 'encerrado' : 'novo',
+    status: encerrar ? 'encerrado' : semContato ? 'em_espera' : 'novo',
     responsavelId: encerrar ? undefined : responsavel?.id,
     conexaoId: encerrar ? undefined : conexao?.id,
     liderConexaoId: encerrar ? undefined : conexao?.liderId,
@@ -211,10 +236,11 @@ export function cadastrarVisitante(input: NovoVisitanteInput): ResultadoTriagem 
     historicoStatus: [
       {
         de: null,
-        para: encerrar ? 'encerrado' : 'novo',
+        para: encerrar ? 'encerrado' : semContato ? 'em_espera' : 'novo',
         data: agora,
-        motivo: encerrar ? `Triagem: ${avisos.join(' ')}` : 'Cadastro realizado',
-        automatica: encerrar,
+        motivo: encerrar ? `Triagem: ${avisos.join(' ')}`
+          : semContato ? 'Cadastro realizado — pediu para não receber contato (só informativos)' : 'Cadastro realizado',
+        automatica: encerrar || semContato,
       },
     ],
     criadoEm: agora,
@@ -288,7 +314,7 @@ export function registrarInteracao(input: NovaInteracaoInput) {
           else if (v.status === 'recusou') novo = aplicarTransicao(novo, 'em_contato', 'Pessoa retornou — porta aberta')
           break
         case 'silencio':
-          // SILÊNCIO (8.2): registrar sem retorno e tentar no próximo dia do fluxo
+          // SILÊNCIO (8.2): registrar sem retorno e tentar de novo no próximo contato
           if (v.status === 'novo') novo = aplicarTransicao(novo, 'em_contato', 'Primeiro contato realizado')
           if (novo.status === 'em_contato') novo = aplicarTransicao(novo, 'aguardando_resposta', 'Contato enviado, sem retorno')
           break
@@ -474,6 +500,15 @@ export function proximaAcao(s: AppState, v: Visitante): AcaoSugerida {
   }
   const ints = interacoesDe(s, v.id)
   const fez = (t: Interacao['tipo']) => ints.some((i) => i.tipo === t)
+  // Voltou à igreja (cadastrou-se de novo) e ninguém falou com ela depois: é a hora
+  const voltou = retornoRecente(v, 7)
+  if (voltou && ['novo', 'em_contato', 'aguardando_resposta'].includes(v.status) && !ints.some((i) => i.data > voltou.em)) {
+    return { titulo: 'Voltou à igreja: fazer contato', detalhe: 'Cadastrou-se de novo — a melhor hora para retomar a conversa.', gatilhoTemplate: 'segunda_aproximacao', urgente: true }
+  }
+  // Pediu no cadastro para não receber contato (e ainda não houve conversa)
+  if (v.desejaContato === false && ints.length === 0 && (v.status === 'novo' || v.status === 'em_espera')) {
+    return { titulo: 'Pediu para não receber contato', detalhe: 'Só informativos (convite para a celebração). Se a pessoa procurar a igreja, registre o contato.' }
+  }
   switch (v.status) {
     case 'novo':
       return { titulo: 'Fazer o 1º contato (Aproximação)', detalhe: 'Acolher e dizer que a casa também é dela.', gatilhoTemplate: 'segunda_aproximacao', urgente: true }
@@ -511,7 +546,7 @@ export function proximaAcao(s: AppState, v: Visitante): AcaoSugerida {
   }
 }
 
-// Tipo de contato sugerido para o próximo registro (Seg/Qua/Sáb do fluxo)
+// Tipo de contato sugerido para o próximo registro (1º acolhida, 2º convite ao grupo, 3º celebração)
 export function proximoTipoContato(s: AppState, v: Visitante): Interacao['tipo'] {
   const a = proximaAcao(s, v)
   switch (a.gatilhoTemplate) {

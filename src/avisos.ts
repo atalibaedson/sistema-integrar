@@ -5,7 +5,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { setEstado, useAppState } from './store'
 import { getUsuarioAtualId, useUsuarioAtualId, usuarioAtual } from './acesso'
 import { alertasDoUsuario, calcularAlertas, idDispensa, type Alerta, type TipoAlerta } from './alertas'
-import { IcoAlerta, IcoCalendario, IcoCasa, IcoMensagem, IcoRelogio, IcoUserPlus, IcoUsuario, IcoUsuarios, IcoWhats } from './icones'
+import { IcoAlerta, IcoCalendario, IcoCasa, IcoDesfazer, IcoMensagem, IcoRelogio, IcoUserPlus, IcoUsuario, IcoUsuarios, IcoWhats } from './icones'
 import type { AppState, Dispensa } from './types'
 
 export interface AvisosDoUsuario {
@@ -91,6 +91,7 @@ export const ICONE_ALERTA: Record<TipoAlerta, (p: { size?: number }) => JSX.Elem
   equipe_parada: IcoUsuarios,
   acolhedor_parado: IcoUsuario,
   culto_sem_cadastro: IcoCalendario,
+  voltou: IcoDesfazer,
 }
 
 export function textoNivel(a: Alerta): string | null {

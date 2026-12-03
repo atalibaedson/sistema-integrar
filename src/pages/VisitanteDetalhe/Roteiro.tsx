@@ -5,17 +5,22 @@ import {
   type EtapaFluxo, type GrauAbertura, type Status, type TipoInteracao, type Visitante,
 } from '../../types'
 import {
-  aplicarTemplate, desfazerUltimaMudanca, encaminharParaBatismo, linkWhatsApp, mudarStatus,
+  aplicarTemplate, atualizarVisitante, desfazerUltimaMudanca, encaminharParaBatismo, linkWhatsApp, mudarStatus,
   proximoTipoContato, registrarBatismoRealizado, registrarInteracao, type Classificacao,
 } from '../../actions'
 import { IcoAlerta, IcoCheck, IcoDesfazer, IcoEditar, IcoGota, IcoMensagem, IcoRelogio, IcoWhats, IcoX } from '../../icones'
+import { alertasConfig } from '../../alertas'
+import { retornoRecente } from '../../retornos'
 import { toast } from '../../toast'
 import { confirmar } from '../../confirmar'
 import { BotaoVirarMembro, CampoInicioConexao, fmt, fmtDia, SeletorData } from './comum'
 
+// Passo ATUAL de cada situação. "Visitou" já está no passo do líder: a visita aconteceu
+// (passo 4 feito) e o que falta é o líder assumir — antes, a ficha mostrava "Visita" como
+// atual com o botão de outro passo.
 const PASSO_DO_STATUS: Record<Status, number> = {
   novo: 2, em_contato: 2, aguardando_resposta: 2, em_espera: 2, recusou: 2, encerrado: 2,
-  encaminhado_lider: 3, visitou: 4, transferido: 5, batismo: 6, integrado: 7,
+  encaminhado_lider: 3, visitou: 5, transferido: 5, batismo: 6, integrado: 7,
 }
 
 export default function Roteiro({ v }: { v: Visitante }) {
@@ -41,6 +46,11 @@ export default function Roteiro({ v }: { v: Visitante }) {
   const feito = (n: number) => concluido || n < passoAtual
   const atual = (n: number) => !concluido && n === passoAtual
   const passoAtualObj = passos[passoAtual - 1]
+  // No passo 5 há dois momentos: esperando o líder assumir (visitou) e o líder acompanhando
+  const tituloAtual = v.status === 'visitou' ? `${v.nome.split(' ')[0]} visitou o grupo: falta o líder assumir`
+    : v.status === 'transferido' ? `O líder acompanha ${v.nome.split(' ')[0]}`
+      : passoAtualObj?.titulo
+  const voltou = retornoRecente(v, 30)
 
   const podeVoltar = (concluido || passoAtual > 2) && v.historicoStatus.length > 1
   const statusAnterior = v.historicoStatus[v.historicoStatus.length - 2]?.para
@@ -52,6 +62,14 @@ export default function Roteiro({ v }: { v: Visitante }) {
         <h3>Jornada de integração</h3>
         {concluido && <span className="chip-etapa" style={estiloStatus('integrado')}>Concluída</span>}
       </div>
+
+      {/* Voltou à igreja (cadastrou-se de novo): a melhor hora para um contato */}
+      {voltou && (
+        <div className="alerta alerta-ok" style={{ marginBottom: 14 }}>
+          <IcoDesfazer size={16} />
+          <div><b>{v.nome.split(' ')[0]} voltou à igreja</b> em {fmtDia(voltou.em)}{voltou.culto ? ` (${voltou.culto})` : ''}{voltou.origem === 'qr_code' ? ', pelo QR code' : ''}. É a melhor hora para um contato.</div>
+        </div>
+      )}
 
       {/* Aviso de data de membresia faltando */}
       {concluido && !v.dataMembresia && (
@@ -77,7 +95,7 @@ export default function Roteiro({ v }: { v: Visitante }) {
       {!concluido && passoAtualObj && (
         <div className="jornada-acao-card">
           <div className="jornada-acao-etapa">Etapa {passoAtual} de {passos.length}</div>
-          <h4 className="jornada-acao-titulo">{passoAtualObj.titulo}</h4>
+          <h4 className="jornada-acao-titulo">{tituloAtual}</h4>
           <PassoAtual v={v} passo={passoAtual} />
         </div>
       )}
@@ -146,16 +164,26 @@ function PassoAtual({ v, passo }: { v: Visitante; passo: number }) {
 
     return (
       <div>
-        {/* Progresso dos 3 contatos da semana */}
-        <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', marginBottom: 12 }}>
-          <span className={`chip-num ${fez('aproximacao') ? 'feito' : ''}`}><span className="n">{fez('aproximacao') ? '✓' : '1'}</span>Seg · Aproximação</span>
-          <span className={`chip-num ${fez('conexao') ? 'feito' : ''}`}><span className="n">{fez('conexao') ? '✓' : '2'}</span>Qua · Convite ao grupo</span>
-          <span className={`chip-num ${fez('celebracao') ? 'feito' : ''}`}><span className="n">{fez('celebracao') ? '✓' : '3'}</span>Sáb · Celebração</span>
+        {/* Os 3 contatos, em sequência (sem dia da semana fixo: contam a partir do cadastro) */}
+        <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', marginBottom: 8 }}>
+          <span className={`chip-num ${fez('aproximacao') ? 'feito' : ''}`}><span className="n">{fez('aproximacao') ? '✓' : '1'}</span>Acolhida</span>
+          <span className={`chip-num ${fez('conexao') ? 'feito' : ''}`}><span className="n">{fez('conexao') ? '✓' : '2'}</span>Convite para a {s.config.termoGrupo?.trim() || 'Conexão'}</span>
+          <span className={`chip-num ${fez('celebracao') ? 'feito' : ''}`}><span className="n">{fez('celebracao') ? '✓' : '3'}</span>Convite para a celebração</span>
         </div>
+        {v.status !== 'em_espera' && v.status !== 'recusou' && <PrazoProximoContato v={v} />}
 
         {v.status === 'em_espera' && (
           <div className="alerta alerta-warn" style={{ marginBottom: 10 }}>
-            <IcoRelogio size={16} /><div>Em espera ({s.config.prazoEsperaDias} dias sem resposta). Envie só informativos; ao responder, registre o contato.</div>
+            <IcoRelogio size={16} /><div>
+              {v.desejaContato === false && ints.length === 0
+                ? <>Pediu no cadastro para <b>não receber contato</b>. Envie só informativos (convite para a celebração); se procurar a igreja, registre o contato.</>
+                : <>Em espera ({s.config.prazoEsperaDias} dias sem resposta). Envie só informativos; ao responder, registre o contato.</>}
+            </div>
+          </div>
+        )}
+        {v.status !== 'em_espera' && v.desejaContato === false && ints.length === 0 && (
+          <div className="alerta alerta-warn" style={{ marginBottom: 10 }}>
+            <IcoAlerta size={16} /><div>Pediu no cadastro para <b>não receber contato</b>. Prefira só informativos e respeite o tempo da pessoa.</div>
           </div>
         )}
         {v.status === 'recusou' && (
@@ -194,11 +222,29 @@ function PassoAtual({ v, passo }: { v: Visitante; passo: number }) {
     const candidatosAviso = templatesPorEtapa(s, 'aviso_lider')
     const idxAviso = Math.min(avisoIdx, Math.max(candidatosAviso.length - 1, 0))
     const avisoLider = candidatosAviso[idxAviso]
+    const termo = s.config.termoGrupo?.trim() || 'Conexão'
+    // Sem grupo não há líder para quem passar o contato: escolher o grupo é o 1º passo
+    if (!v.conexaoId) {
+      return (
+        <div>
+          <p className="rot-sub" style={{ marginBottom: 12 }}>
+            {primeiroNome} aceitou o convite, mas ainda <b>não tem {termo}</b>. Escolha o grupo para o líder receber o contato.
+          </p>
+          <EscolherConexao v={v} />
+        </div>
+      )
+    }
+    const conexao = s.conexoes.find((c) => c.id === v.conexaoId)
     return (
       <div>
         <p className="rot-sub" style={{ marginBottom: 12 }}>
           {primeiroNome} aceitou o convite! Agora o líder {lider ? <b>{lider.nome}</b> : 'do grupo'} fala com ela <b>antes</b> da visita, para ela chegar esperada.
         </p>
+        {!lider && (
+          <div className="alerta alerta-warn" style={{ marginBottom: 10 }}>
+            <IcoAlerta size={16} /><div>A {termo} <b>{conexao?.nome ?? 'escolhida'}</b> está sem líder cadastrado. Defina o líder em Configurações → Grupos, ou troque o grupo em “Quem acompanha”.</div>
+          </div>
+        )}
         {candidatosAviso.length > 1 && (
           <select value={idxAviso} onChange={(e) => setAvisoIdx(Number(e.target.value))} style={{ marginBottom: 8, fontSize: 12.5, padding: '5px 8px', width: 'auto' }}>
             {candidatosAviso.map((t, i) => <option key={t.id} value={i}>{t.titulo}</option>)}
@@ -213,7 +259,7 @@ function PassoAtual({ v, passo }: { v: Visitante; passo: number }) {
             ><IcoWhats size={15} /> 1. Passar contato ao líder</a>
           )}
           <button className="btn" onClick={() => mudarStatus(v.id, 'visitou', 'Compareceu ao grupo')}>
-            <IcoCheck size={14} /> 2. {primeiroNome} visitou o grupo
+            <IcoCheck size={14} /> {lider ? '2. ' : ''}{primeiroNome} visitou o grupo
           </button>
         </div>
         <BlocoAcompanhamento v={v} tipo="lider_pre_visita" />
@@ -221,12 +267,12 @@ function PassoAtual({ v, passo }: { v: Visitante; passo: number }) {
     )
   }
 
-  // Passo 4 — confirmação do líder
-  if (passo === 4) {
+  // Passo 5, 1º momento — visitou: o líder confirma que assumiu
+  if (v.status === 'visitou') {
     return (
       <div>
         <p className="rot-sub" style={{ marginBottom: 12 }}>
-          {primeiroNome} já visitou o grupo ✔ — o líder confirma que assumiu o acompanhamento, ou sinaliza que ainda está aguardando.
+          A visita aconteceu. Agora o líder confirma que assumiu o acompanhamento — ou avisa que ainda está aguardando.
         </p>
         {!aguardando && (
           <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
@@ -263,8 +309,8 @@ function PassoAtual({ v, passo }: { v: Visitante; passo: number }) {
     )
   }
 
-  // Passo 5 — acompanhamento pelo líder
-  if (passo === 5) {
+  // Passo 5, 2º momento — o líder acompanha
+  if (v.status === 'transferido') {
     const jaBatizado = v.situacaoBatismo === 'ja_batizado' || v.situacaoBatismo === 'batizado_aqui'
     const receberComoMembro = <BotaoVirarMembro v={v} primaria={jaBatizado} />
     const encaminharBatismo = (
@@ -453,6 +499,9 @@ function BlocoAcompanhamento({ v, tipo }: { v: Visitante; tipo: TipoInteracao })
 function RegistroGuiado({ v, onFechar }: { v: Visitante; onFechar: () => void }) {
   const s = useAppState()
   const [classif, setClassif] = useState<Classificacao | null>(null)
+  // "Quer visitar o grupo!" leva ao líder — sem grupo escolhido, não há líder: pede aqui
+  const [conexaoEscolhida, setConexaoEscolhida] = useState('')
+  const precisaGrupo = classif === 'pronto' && !v.conexaoId
   const [retorno, setRetorno] = useState('')
   const [grau, setGrau] = useState<GrauAbertura>('medio')
   const [passos, setPassos] = useState('')
@@ -463,6 +512,11 @@ function RegistroGuiado({ v, onFechar }: { v: Visitante; onFechar: () => void })
   const primeiroNome = v.nome.split(' ')[0]
 
   function salvar(cl: Classificacao) {
+    if (cl === 'pronto' && !v.conexaoId) {
+      const cx = s.conexoes.find((c) => c.id === conexaoEscolhida)
+      if (!cx) return
+      atualizarVisitante(v.id, { conexaoId: cx.id, liderConexaoId: cx.liderId })
+    }
     const antes = v.status
     registrarInteracao({
       visitanteId: v.id, tipo, autorPapel: autor,
@@ -508,7 +562,7 @@ function RegistroGuiado({ v, onFechar }: { v: Visitante; onFechar: () => void })
           <button className="opcao-grande" onClick={() => salvar('silencio')}>
             <span className="op-ico op-neutro"><IcoRelogio size={18} /></span>
             <span><span className="op-titulo">Não respondeu</span>
-            <div className="op-desc">Registra a tentativa; tente de novo no próximo dia do fluxo</div></span>
+            <div className="op-desc">Registra a tentativa; tente de novo no próximo contato</div></span>
           </button>
           <button className="opcao-grande" onClick={() => setClassif('recusa')}>
             <span className="op-ico op-warn"><IcoX size={18} /></span>
@@ -531,8 +585,14 @@ function RegistroGuiado({ v, onFechar }: { v: Visitante; onFechar: () => void })
       <p className="pergunta">
         {classif === 'recusa' ? 'Quer anotar algo sobre a recusa? (opcional)' : `O que ${primeiroNome} disse?`}
       </p>
+      {precisaGrupo && (
+        <label className="campo">
+          <span>Qual {s.config.termoGrupo?.trim() || 'Conexão'} {primeiroNome} vai visitar? *</span>
+          <SelectConexao valor={conexaoEscolhida} onMudar={setConexaoEscolhida} />
+        </label>
+      )}
       <label className="campo">
-        <textarea value={retorno} onChange={(e) => setRetorno(e.target.value)} placeholder="Resumo da conversa…" autoFocus />
+        <textarea value={retorno} onChange={(e) => setRetorno(e.target.value)} placeholder="Resumo da conversa…" autoFocus={!precisaGrupo} />
       </label>
       {classif !== 'recusa' && (
         <div style={{ display: 'flex', gap: 6, alignItems: 'center', marginBottom: 12, flexWrap: 'wrap' }}>
@@ -544,7 +604,7 @@ function RegistroGuiado({ v, onFechar }: { v: Visitante; onFechar: () => void })
       )}
       <label className="campo">
         <span>Próximo passo combinado (opcional)</span>
-        <input type="text" value={passos} onChange={(e) => setPassos(e.target.value)} placeholder="ex.: vai pensar e responde sábado" />
+        <input type="text" value={passos} onChange={(e) => setPassos(e.target.value)} placeholder="ex.: vai pensar e responde depois do culto" />
       </label>
       <details style={{ marginBottom: 12 }}>
         <summary>Mais campos (encaminhamentos, tipo, quem fez)</summary>
@@ -566,9 +626,61 @@ function RegistroGuiado({ v, onFechar }: { v: Visitante; onFechar: () => void })
         </label>
       </details>
       <div style={{ display: 'flex', gap: 8 }}>
-        <button className="btn" onClick={() => salvar(classif)}><IcoCheck size={14} /> Salvar registro</button>
+        <button className="btn" disabled={precisaGrupo && !conexaoEscolhida} title={precisaGrupo && !conexaoEscolhida ? 'Escolha o grupo' : undefined} onClick={() => salvar(classif)}><IcoCheck size={14} /> Salvar registro</button>
         <button className="btn btn-sec" onClick={() => setClassif(null)}>← Voltar</button>
       </div>
     </div>
+  )
+}
+
+/* ================= Grupo (Conexão) — escolher quando falta ================= */
+// Agrupado por bairro, como em "Quem acompanha"
+function SelectConexao({ valor, onMudar }: { valor: string; onMudar: (id: string) => void }) {
+  const s = useAppState()
+  const ordenadas = [...s.conexoes].sort((a, b) =>
+    (a.bairro ?? '').localeCompare(b.bairro ?? '', 'pt-BR') || a.nome.localeCompare(b.nome, 'pt-BR'))
+  return (
+    <select value={valor} onChange={(e) => onMudar(e.target.value)}>
+      <option value="">— escolher —</option>
+      {ordenadas.map((c) => <option key={c.id} value={c.id}>{c.nome}{c.bairro ? ` · ${c.bairro}` : ''}</option>)}
+    </select>
+  )
+}
+
+function EscolherConexao({ v }: { v: Visitante }) {
+  const s = useAppState()
+  const [id, setId] = useState('')
+  const termo = s.config.termoGrupo?.trim() || 'Conexão'
+  return (
+    <div style={{ display: 'flex', gap: 8, alignItems: 'end', flexWrap: 'wrap' }}>
+      <label className="campo" style={{ marginBottom: 0, minWidth: 220 }}><span>{termo}</span>
+        <SelectConexao valor={id} onMudar={setId} />
+      </label>
+      <button className="btn" disabled={!id} onClick={() => {
+        const cx = s.conexoes.find((c) => c.id === id)
+        if (cx) atualizarVisitante(v.id, { conexaoId: cx.id, liderConexaoId: cx.liderId })
+      }}><IcoCheck size={14} /> Usar esta {termo}</button>
+    </div>
+  )
+}
+
+/* ================= Prazo do próximo contato (primeira semana) ================= */
+// Sem dia da semana fixo: o prazo conta do último contato (ou do cadastro), com os
+// mesmos dias dos avisos (Configurações → Avisos).
+function PrazoProximoContato({ v }: { v: Visitante }) {
+  const s = useAppState()
+  const cfg = alertasConfig(s.config)
+  if (!cfg.ativo) return null
+  const ultimo = interacoesDe(s, v.id).map((i) => i.data).sort().pop()
+  const dias = ultimo ? cfg.intervaloContatoDias : cfg.primeiroContatoDias
+  const limite = new Date(ultimo ?? v.dataCadastro)
+  limite.setDate(limite.getDate() + dias)
+  const hoje = new Date()
+  const atrasado = limite.getTime() < new Date(hoje.getFullYear(), hoje.getMonth(), hoje.getDate()).getTime()
+  const quando = limite.toLocaleDateString('pt-BR', { weekday: 'short', day: '2-digit', month: '2-digit' })
+  return (
+    <p className={`rot-prazo ${atrasado ? 'atrasado' : ''}`}>
+      <IcoRelogio size={13} /> {ultimo ? 'Próximo contato' : '1º contato'} {atrasado ? <b>atrasado desde {quando}</b> : <>até <b>{quando}</b></>}
+    </p>
   )
 }
