@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { contaDiasSemContato, detalheDaFase, diasSemContatoDe, faseDe, FASES, vezDe } from '../fases'
+import { compararPrazo, contaDiasSemContato, detalheDaFase, diasSemContatoDe, DIAS_CONFIRMAR_ASSUMIU, faseDe, FASES, rotuloPrazo, vezDe } from '../fases'
 import type { AppState, ConfigIgreja, Interacao, Status, Usuario, Visitante } from '../types'
 
 const AGORA = new Date('2026-12-03T12:00:00-03:00')
@@ -83,5 +83,30 @@ describe('dias sem contato (a medida única das listas)', () => {
     expect(diasSemContatoDe(visitante('novo', 2), [], AGORA)).toBe(2)
     expect(contaDiasSemContato(visitante('integrado', 2))).toBe(false)
     expect(contaDiasSemContato(visitante('encaminhado_lider', 2))).toBe(true)
+  })
+})
+
+describe('a fila de trabalho', () => {
+  it('visitou o grupo: o líder tem uma semana para confirmar que assumiu', () => {
+    const v = visitante('visitou', 9, { liderConexaoId: 'carla', conexaoId: 'cx' })
+    const vez = vezDe(s, v, [], AGORA)
+    expect(vez.quem?.id).toBe('carla')
+    expect(DIAS_CONFIRMAR_ASSUMIU).toBe(7)
+    expect(vez.atrasado).toBe(true) // 9 dias desde a visita > 7
+    expect(vezDe(s, visitante('visitou', 2, { liderConexaoId: 'carla' }), [], AGORA).atrasado).toBe(false)
+  })
+
+  it('o prazo em poucas palavras', () => {
+    const em = (dias: number) => new Date(AGORA.getTime() + dias * 86_400_000).toISOString()
+    expect(rotuloPrazo(em(-2), AGORA)).toMatchObject({ texto: 'atrasado há 2 dias', tom: 'crit' })
+    expect(rotuloPrazo(em(-1), AGORA)).toMatchObject({ texto: 'atrasado há 1 dia', tom: 'crit' })
+    expect(rotuloPrazo(em(0), AGORA)).toMatchObject({ texto: 'vence hoje', tom: 'warn' })
+    expect(rotuloPrazo(em(1), AGORA)).toMatchObject({ texto: 'vence amanhã', tom: 'neutro' })
+    expect(rotuloPrazo(em(5), AGORA).texto).toMatch(/^até /)
+  })
+
+  it('a fila põe o atraso mais antigo primeiro e quem não tem prazo por último', () => {
+    const prazos = [undefined, '2026-12-05T10:00:00Z', '2026-11-20T10:00:00Z', undefined, '2026-12-01T10:00:00Z']
+    expect([...prazos].sort(compararPrazo)).toEqual(['2026-11-20T10:00:00Z', '2026-12-01T10:00:00Z', '2026-12-05T10:00:00Z', undefined, undefined])
   })
 })

@@ -12,13 +12,14 @@ import Avatar from '../Avatar'
 import ChipFase from '../ChipFase'
 import { ICONE_ALERTA, textoNivel, useAvisos } from '../avisos'
 import type { Alerta, TipoAlerta } from '../alertas'
-import { diasSemContatoDe, faseDe, FASES_DO_CAMINHO } from '../fases'
+import { compararPrazo, diasSemContatoDe, faseDe, FASES_DO_CAMINHO, rotuloPrazo, vezDe, type Vez } from '../fases'
 
 // Painel — padrão da família iFE (Louvor / Check-iFE): a saudação fica no topo.
 // Antes, a mesma pessoa aparecia em até 4 listas ("Precisa de atenção", "Para resolver
 // hoje", "Ações de hoje", "Cuidado pastoral"). Agora há UMA lista, "O que fazer agora":
 // cada pessoa aparece uma vez, com o aviso mais grave dela (se houver) e a próxima ação.
-// O resto do Painel são números (fases, chegadas, batismo, canais). Tudo é calculado só
+// É a FILA DE TRABALHO: cada linha diz o prazo (fases.ts → vezDe) e com quem está a vez,
+// e a ordem segue o que vence primeiro. O resto do Painel são números (fases, chegadas, batismo, canais). Tudo é calculado só
 // sobre o que a identidade atual pode ver.
 
 const ORDEM_GRAVIDADE: Record<Alerta['gravidade'], number> = { crit: 0, warn: 1, gold: 2, acc: 3 }
@@ -111,22 +112,37 @@ export default function Dashboard() {
     ? s.usuarios.filter((u) => u.statusAcesso === 'pendente_aprovacao')
     : []
 
-  // ---- O que fazer agora: cada pessoa UMA vez ----
-  // Entra quem tem aviso para mim, ação urgente, cuidado (que eu posso ver) ou está
-  // esperando o líder confirmar. O aviso mais grave da pessoa dá a cor e a ordem.
-  type Item = { v: Visitante; acao: AcaoSugerida; aviso?: Alerta; dias: number }
+  // ---- O que fazer agora: a fila, cada pessoa UMA vez ----
+  // Entra quem tem aviso para mim, ação urgente, cuidado (que eu posso ver), está esperando
+  // o líder confirmar ou tem um prazo que vence até amanhã.
+  type Item = { v: Visitante; acao: AcaoSugerida; aviso?: Alerta; dias: number; vez: Vez; vence?: ReturnType<typeof rotuloPrazo> }
   const itens: Item[] = []
   for (const v of vs) {
     const meus = (porVisitante.get(v.id) ?? []).slice().sort((a, b) => ORDEM_GRAVIDADE[a.gravidade] - ORDEM_GRAVIDADE[b.gravidade])
     const cuidado = v.flagCuidado && podeVerCuidado(s, eu, v)
     if (v.flagCuidado && !cuidado) continue
+    const ints = interacoesDe(s, v.id)
+    const vez = vezDe(s, v, ints)
+    const vence = vez.prazo ? rotuloPrazo(vez.prazo) : undefined
     const acao = proximaAcao(s, v)
-    if (meus.length === 0 && !acao.urgente && !cuidado && v.status !== 'visitou') continue
+    const venceLogo = !!vence && vence.dias <= 1
+    if (meus.length === 0 && !acao.urgente && !cuidado && v.status !== 'visitou' && !venceLogo) continue
     if (['integrado', 'encerrado', 'recusou'].includes(v.status) && meus.length === 0) continue
-    itens.push({ v, acao, aviso: meus[0], dias: diasSemContatoDe(v, interacoesDe(s, v.id)) })
+    itens.push({ v, acao, aviso: meus[0], dias: diasSemContatoDe(v, ints), vez, vence })
   }
-  const peso = (i: Item) => (i.aviso ? ORDEM_GRAVIDADE[i.aviso.gravidade] : i.v.flagCuidado ? 0 : i.acao.urgente ? 4 : 5)
-  itens.sort((a, b) => peso(a) - peso(b) || b.dias - a.dias)
+  // A ordem da fila: 1) cuidado; 2) avisos críticos; 3) prazo vencido ou vencendo hoje (o mais
+  // antigo primeiro); 4) os outros avisos; 5) prazos futuros (o mais próximo primeiro); 6) o resto.
+  const faixa = (i: Item) =>
+    i.v.flagCuidado ? 0
+      : i.aviso?.gravidade === 'crit' ? 1
+        : i.vence && i.vence.dias <= 0 ? 2
+          : i.aviso ? 3
+            : i.vence ? 4 : 5
+  itens.sort((a, b) =>
+    faixa(a) - faixa(b) ||
+    compararPrazo(a.vez.prazo, b.vez.prazo) ||
+    (a.aviso ? ORDEM_GRAVIDADE[a.aviso.gravidade] : 9) - (b.aviso ? ORDEM_GRAVIDADE[b.aviso.gravidade] : 9) ||
+    b.dias - a.dias)
   // Avisos que não são de uma pessoa (equipe parada, culto sem cadastro…) e aprovações
   const daEquipe = avisos.filter((a) => !a.visitanteId)
 
@@ -185,7 +201,7 @@ export default function Dashboard() {
                   </button>
                 )
               })}
-              {itens.slice(0, MAX_ITENS).map(({ v, acao, aviso }) => {
+              {itens.slice(0, MAX_ITENS).map(({ v, acao, aviso, vez, vence }) => {
                 const template = acao.gatilhoTemplate ? s.templates.find((t) => t.gatilho === acao.gatilhoTemplate) : undefined
                 const Icone = aviso ? ICONE_ALERTA[aviso.tipo] : undefined
                 const nivel = aviso ? textoNivel(aviso) : ''
@@ -199,6 +215,13 @@ export default function Dashboard() {
                       <span className={acao.urgente || aviso?.gravidade === 'crit' ? 'painel-urgente' : ''}>
                         {aviso ? AVISO_CURTO[aviso.tipo] ?? acao.titulo : acao.titulo}
                       </span>
+                      {(vence || (vez.quem && vez.quem.id !== eu?.id)) && (
+                        <span className="painel-fila-info">
+                          {vence && <em className={`painel-prazo painel-prazo-${vence.tom}`}>{vence.texto}</em>}
+                          {vence && vez.quem && vez.quem.id !== eu?.id && ' · '}
+                          {vez.quem && vez.quem.id !== eu?.id && <>com {vez.quem.nome.trim().split(/\s+/)[0]}{vez.papel === 'Líder' ? ' (líder)' : ''}</>}
+                        </span>
+                      )}
                     </button>
                     {nivel ? <span className="painel-chip painel-chip-crit painel-nivel">{nivel}</span> : <span className="painel-status"><ChipFase v={v} /></span>}
                     {template && (

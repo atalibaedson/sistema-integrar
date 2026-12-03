@@ -60,7 +60,7 @@ function secoes(termoGrupo: string): Secao[] {
       id: 'areas', titulo: 'As áreas do app', resumo: 'O que cada tela do menu faz.',
       blocos: [
         { lista: [
-          'Painel — "O que fazer agora" (uma lista só, do mais urgente para o menos) e as fases da jornada.',
+          'Painel — "O que fazer agora" (a fila de trabalho, com o prazo de cada pessoa) e as fases da jornada.',
           'Jornada — quadro visual por fase; arraste o cartão para avançar a pessoa.',
           'Visitantes — lista de todos, filtrada por fase, com a próxima ação e os dias sem contato de cada um.',
           'Novo visitante — cadastro de quem você aborda no culto.',
@@ -150,7 +150,7 @@ function secoes(termoGrupo: string): Secao[] {
           h: `🏠 Líder de ${termoGrupo} — recebe e integra no grupo`,
           p: `O que faz: recebe quem foi encaminhado, faz o contato antes da primeira visita, confirma que assumiu o acompanhamento e cuida da pessoa até o batismo e a recepção como membro. Trabalha pelo Painel do líder.`,
           passos: [
-            'Abra o Painel do líder: seus visitantes aparecem por tarefa (falar antes da visita / confirmar que assumiu / acompanhando).',
+            'Abra o Painel do líder: seus visitantes aparecem na ordem do prazo, com filtros por tarefa (atrasados / falar antes da visita / confirmar que assumiu / acompanhando). Depois da visita, você tem uma semana para confirmar que assumiu.',
             'Faça o contato pré-visita (mensagem pronta). Quando a pessoa visitar, marque "Visitou".',
             'Confirme que assumiu o acompanhamento.',
             `Registre a data em que ela começou a frequentar a ${termoGrupo}.`,

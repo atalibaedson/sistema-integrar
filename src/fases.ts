@@ -85,6 +85,8 @@ export interface Vez {
 }
 
 const DIA = 86_400_000
+/** Dias, depois da visita ao grupo, para o líder confirmar que assumiu o acompanhamento. */
+export const DIAS_CONFIRMAR_ASSUMIU = 7
 const inicioDoDia = (d: Date) => new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime()
 
 function somarDias(iso: string, dias: number): string {
@@ -124,6 +126,11 @@ export function vezDe(s: Pick<AppState, 'usuarios' | 'conexoes' | 'config'>, v: 
       const liderFalou = ints.some((i) => i.data >= desde && i.autorPapel === 'lider')
       if (!liderFalou) prazo = somarDias(desde, cfg.liderSemContatoDias)
     }
+    // Visitou o grupo: o líder confirma que assumiu (ou explica por que não) em até uma semana
+    if (cfg.ativo && v.status === 'visitou') {
+      const desde = [...v.historicoStatus].reverse().find((h) => h.para === 'visitou')?.data ?? v.atualizadoEm
+      prazo = somarDias(desde, DIAS_CONFIRMAR_ASSUMIU)
+    }
     return { quem, papel: 'Líder', prazo, atrasado: atrasou(prazo) }
   }
   return { papel: '', atrasado: false }
@@ -141,4 +148,28 @@ export function diasSemContatoDe(v: Visitante, ints: readonly Interacao[], agora
  */
 export function contaDiasSemContato(v: Pick<Visitante, 'status'>): boolean {
   return ['novo', 'em_contato', 'aguardando_resposta', 'encaminhado_lider', 'visitou'].includes(v.status)
+}
+
+// ---- A fila de trabalho: prazos em poucas palavras e a ordem da fila ----
+
+export interface RotuloPrazo {
+  texto: string // "atrasado há 2 dias", "vence hoje", "vence amanhã", "até sáb., 05/12"
+  tom: 'crit' | 'warn' | 'neutro'
+  dias: number // dias até o prazo (negativo = atrasado)
+}
+
+/** O prazo como a fila mostra: atrasado (vermelho), vence hoje (amarelo) ou a data. */
+export function rotuloPrazo(prazo: string, agora: Date = new Date()): RotuloPrazo {
+  const dias = Math.round((inicioDoDia(new Date(prazo)) - inicioDoDia(agora)) / DIA)
+  if (dias < 0) return { texto: `atrasado há ${-dias} ${dias === -1 ? 'dia' : 'dias'}`, tom: 'crit', dias }
+  if (dias === 0) return { texto: 'vence hoje', tom: 'warn', dias }
+  if (dias === 1) return { texto: 'vence amanhã', tom: 'neutro', dias }
+  const data = new Date(prazo).toLocaleDateString('pt-BR', { weekday: 'short', day: '2-digit', month: '2-digit' })
+  return { texto: `até ${data}`, tom: 'neutro', dias }
+}
+
+/** Ordem pelo prazo: o atraso mais antigo primeiro, depois o que vence antes; sem prazo por último. */
+export function compararPrazo(a?: string, b?: string): number {
+  if (a && b) return a.localeCompare(b)
+  return a ? -1 : b ? 1 : 0
 }

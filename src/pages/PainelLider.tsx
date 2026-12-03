@@ -1,16 +1,19 @@
 import { useEffect, useRef, useState } from 'react'
-import { lideres, templatePorGatilho, useAppState } from '../store'
+import { interacoesDe, lideres, templatePorGatilho, useAppState } from '../store'
 import { estiloStatus, rotuloStatus, STATUS_COR, type Status, type Visitante } from '../types'
 import ChipFase from '../ChipFase'
+import { compararPrazo, rotuloPrazo, vezDe } from '../fases'
 import { aplicarTemplate, linkWhatsApp, mudarStatus, normalizarTexto } from '../actions'
 import { navegar } from '../router'
 import { useUsuarioAtualId, usuarioAtual } from '../acesso'
 import { IcoBusca, IcoCalendario, IcoCasa, IcoCheck, IcoEditar, IcoWhats } from '../icones'
 import Avatar from '../Avatar'
 
-// Filtros por TAREFA do líder (bolinha = cor da etapa, como na Jornada)
-const GRUPOS: { id: string; rotulo: string; cor?: string; statuses: Status[] }[] = [
+// Filtros por TAREFA do líder (bolinha = cor da etapa, como na Jornada). "Atrasados" junta
+// quem passou do prazo (fases.ts → vezDe: falar antes da visita, confirmar que assumiu).
+const GRUPOS: { id: string; rotulo: string; cor?: string; statuses: Status[]; soAtrasados?: boolean }[] = [
   { id: 'todos', rotulo: 'Todos', statuses: ['encaminhado_lider', 'visitou', 'transferido', 'batismo', 'integrado'] },
+  { id: 'atrasados', rotulo: 'Atrasados', cor: 'var(--danger)', statuses: ['encaminhado_lider', 'visitou'], soAtrasados: true },
   { id: 'antes', rotulo: 'Falar antes da visita', cor: STATUS_COR.encaminhado_lider, statuses: ['encaminhado_lider'] },
   { id: 'confirmar', rotulo: 'Confirmar que assumiu', cor: STATUS_COR.visitou, statuses: ['visitou'] },
   { id: 'acompanhando', rotulo: 'Acompanhando', cor: STATUS_COR.transferido, statuses: ['transferido', 'batismo', 'integrado'] },
@@ -122,13 +125,19 @@ export default function PainelLider() {
       ['encaminhado_lider', 'visitou', 'transferido', 'batismo', 'integrado'].includes(v.status),
   )
 
-  const contaGrupo = (g: typeof GRUPOS[number]) => meus.filter((v) => g.statuses.includes(v.status)).length
+  // De quem é a vez e até quando (o mesmo prazo do cartão "Agora é com" da ficha)
+  const vezes = new Map(meus.map((v) => [v.id, vezDe(s, v, interacoesDe(s, v.id))]))
+  const noGrupo = (g: typeof GRUPOS[number], v: Visitante) => g.statuses.includes(v.status) && (!g.soAtrasados || !!vezes.get(v.id)?.atrasado)
+  const contaGrupo = (g: typeof GRUPOS[number]) => meus.filter((v) => noGrupo(g, v)).length
 
   const g = GRUPOS.find((x) => x.id === grupo)!
+  // A fila do líder: o prazo que vence primeiro no topo (atrasados antes); sem prazo, por nome
   const lista = meus
-    .filter((v) => g.statuses.includes(v.status))
+    .filter((v) => noGrupo(g, v))
     .filter((v) => !busca || normalizarTexto(v.nome).includes(normalizarTexto(busca)) || v.whatsapp.includes(busca))
-    .sort((a, b) => a.nome.localeCompare(b.nome, 'pt-BR', { sensitivity: 'base' }))
+    .sort((a, b) =>
+      compararPrazo(vezes.get(a.id)?.prazo, vezes.get(b.id)?.prazo) ||
+      a.nome.localeCompare(b.nome, 'pt-BR', { sensitivity: 'base' }))
 
   return (
     <div>
@@ -213,7 +222,15 @@ export default function PainelLider() {
               <div className="vis-etapa">
                 <ChipFase v={v} detalhe />
               </div>
-              <div className="vis-acao">{oQueFazer(v)}</div>
+              <div className="vis-acao">
+                {oQueFazer(v)}
+                {(() => {
+                  const prazo = vezes.get(v.id)?.prazo
+                  if (!prazo) return null
+                  const r = rotuloPrazo(prazo)
+                  return <small className={`lider-prazo painel-prazo painel-prazo-${r.tom}`}>{r.texto}</small>
+                })()}
+              </div>
               <div className="lider-acoes" onClick={(e) => e.stopPropagation()} onKeyDown={(e) => e.stopPropagation()}>
                 <AcoesLider v={v} tplPreVisita={tplPreVisita} />
               </div>
