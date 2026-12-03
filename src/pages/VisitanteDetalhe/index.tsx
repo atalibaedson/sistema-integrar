@@ -5,7 +5,8 @@ import { atualizarVisitante, linkWhatsApp, resolverCuidado, sinalizarCuidado } f
 import { fmtDataVisita } from '../../cultos'
 import { podeVerCuidado, podeVerVisitante, useUsuarioAtualId, usuarioAtual } from '../../acesso'
 import { registrarAuditoria } from '../../auditoria'
-import { IcoAlerta, IcoCadeado, IcoCalendario, IcoCasa, IcoCheck, IcoSeta, IcoUsuario, IcoWhats } from '../../icones'
+import { pedidoOracaoMaisRecente } from '../../alertas'
+import { IcoAlerta, IcoCadeado, IcoCalendario, IcoCasa, IcoCheck, IcoCoracao, IcoSeta, IcoUsuario, IcoWhats } from '../../icones'
 import Avatar from '../../Avatar'
 import Roteiro from './Roteiro'
 import AbaAtividade from './AbaAtividade'
@@ -61,6 +62,7 @@ function FichaCompleta({ id }: { id: string }) {
   const verCuidado = podeVerCuidado(s, eu, v)
   const conexao = s.conexoes.find((c) => c.id === v.conexaoId)
   const responsavel = usuarioPorId(s, v.responsavelId)
+  const pedido = pedidoOracaoMaisRecente(v)
 
   return (
     <div className="ficha">
@@ -100,6 +102,13 @@ function FichaCompleta({ id }: { id: string }) {
           )}
           {v.flagMenorIdade && (
             <div className="alerta alerta-warn"><IcoAlerta size={16} /><div>Menor de idade — todo contato deve ser feito com o <b>responsável</b>.</div></div>
+          )}
+
+          {pedido && (
+            <div className="alerta alerta-info">
+              <IcoCoracao size={16} />
+              <div><b>Pedido de oração</b>{pedido.chave !== 'cadastro' ? ` (ao voltar, em ${fmt(pedido.em)})` : ''}: {pedido.texto}</div>
+            </div>
           )}
 
           {/* Jornada */}

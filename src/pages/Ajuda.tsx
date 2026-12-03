@@ -102,7 +102,8 @@ function secoes(termoGrupo: string): Secao[] {
           'Se aparecer aviso de possível duplicado, abra a ficha existente em vez de cadastrar de novo.',
           'O sistema sugere um grupo pela região e perfil. Toque em Cadastrar.',
         ] },
-        { h: 'Pelo QR code (a pessoa cadastra)', p: 'Em Configurações → Autocadastro (QR) você imprime o código para deixar nas mesas ou no telão. A pessoa aponta a câmera, preenche sozinha, e o cadastro cai direto no sistema.' },
+        { h: 'Pelo QR code (a pessoa cadastra)', p: 'Em Configurações → Autocadastro (QR) você imprime o código para deixar nas mesas ou no telão. A pessoa aponta a câmera, preenche sozinha, e o cadastro cai direto no sistema, já com o integrador que está com menos visitantes como responsável.' },
+        { h: 'Já visita um grupo? Pedido de oração?', p: 'Quem marca “Já estou visitando uma” ganha na ficha um atalho para escolher o grupo e passar direto ao líder. O pedido de oração aparece no alto da ficha e vira aviso para o responsável durante a semana.' },
       ],
     },
     {

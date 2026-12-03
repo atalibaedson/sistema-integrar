@@ -45,6 +45,8 @@ export const OPCOES_DESEJA_CONEXAO = [
   'Ainda preciso entender melhor o que é uma Conexão',
   'Já estou visitando uma',
 ] as const
+// Quem marca esta opção pula a sequência de convites: confirma o grupo e vai direto ao líder
+export const JA_VISITA_CONEXAO: string = OPCOES_DESEJA_CONEXAO[3]
 
 export type PerfilAbordagem =
   | 'pouca_interacao'
@@ -243,6 +245,7 @@ export interface RetornoVisitante {
   em: string // ISO — quando se cadastrou de novo
   culto?: string
   origem: Origem
+  pedidoOracao?: string // pedido de oração feito nesse novo cadastro (vira aviso para quem acompanha)
 }
 
 export interface Interacao {

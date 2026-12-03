@@ -50,7 +50,7 @@ export function alertasConfig(cfg?: { alertas?: Partial<ConfigAlertas> }): Confi
 export type TipoAlerta =
   | 'sem_responsavel' | 'novo_para_voce' | 'primeiro_contato' | 'contato_vencido'
   | 'lider_sem_contato' | 'resposta_recebida' | 'quase_em_espera' | 'cuidado'
-  | 'equipe_parada' | 'acolhedor_parado' | 'culto_sem_cadastro' | 'voltou'
+  | 'equipe_parada' | 'acolhedor_parado' | 'culto_sem_cadastro' | 'voltou' | 'oracao'
 
 // Mesmos tons das etiquetas do Painel (.painel-ico-*, .painel-chip-*)
 export type Gravidade = 'crit' | 'warn' | 'gold' | 'acc'
@@ -71,6 +71,21 @@ export interface Alerta {
 }
 
 // ---- Auxiliares ----
+
+/** Por quantos dias o pedido de oração fica nos avisos (ou até alguém tocar em "Já resolvi"). */
+export const DIAS_AVISO_ORACAO = 7
+
+/**
+ * O pedido de oração mais recente da pessoa: o do cadastro ou o de um retorno (quem volta
+ * pode trazer um pedido novo). `chave` identifica o pedido no aviso (adiar / já resolvi).
+ */
+export function pedidoOracaoMaisRecente(v: Visitante): { texto: string; em: string; chave: string } | undefined {
+  const pedidos = [
+    ...(v.pedidoOracao?.trim() ? [{ texto: v.pedidoOracao.trim(), em: v.dataCadastro, chave: 'cadastro' }] : []),
+    ...(v.retornos ?? []).filter((r) => r.pedidoOracao?.trim()).map((r) => ({ texto: r.pedidoOracao!.trim(), em: r.em, chave: r.fichaId })),
+  ]
+  return pedidos.sort((a, b) => b.em.localeCompare(a.em))[0]
+}
 
 const DIA_MS = 86_400_000
 
@@ -182,6 +197,22 @@ export function calcularAlertas(s: AppState, agora: Date = new Date()): Alerta[]
     v.responsavelId && s.usuarios.some((u) => u.id === v.responsavelId && u.ativo) ? v.responsavelId : undefined
 
   for (const v of s.visitantes) {
+    // Pedido de oração (cadastro ou retorno): chega a quem acompanha a pessoa, na semana do
+    // pedido. Vale também para quem está em espera (pediu para não receber contato, mas pediu
+    // oração). Não interrompe os outros avisos da pessoa. Cuidado/crise já tem o seu aviso.
+    const pedido = pedidoOracaoMaisRecente(v)
+    if (pedido && !v.flagCuidado && v.status !== 'encerrado' && diasEntre(pedido.em, agora) <= DIAS_AVISO_ORACAO) {
+      const resp = responsavelAtivo(v)
+      const dias = diasEntre(pedido.em, agora)
+      const trecho = pedido.texto.length > 90 ? `${pedido.texto.slice(0, 90).trimEnd()}…` : pedido.texto
+      out.push({
+        chave: `oracao:${v.id}:${pedido.chave}`, tipo: 'oracao', gravidade: 'acc', visitanteId: v.id, rota: `/visitante/${v.id}`,
+        titulo: `Pedido de oração: ${v.nome}`,
+        detalhe: `“${trecho}” (${quando(dias)}). Ore e, se fizer sentido, mencione na próxima conversa.`,
+        destinatarios: resp ? [resp] : gestao(s).map((u) => u.id), nivel: 0, dias,
+      })
+    }
+
     if (!ATIVAS.includes(v.status)) continue
     const nome = v.nome
     const ints = intsDe(v)
@@ -455,6 +486,7 @@ const ROTULO_TIPO: Record<TipoAlerta, [string, string]> = {
   acolhedor_parado: ['pessoa com fichas paradas', 'pessoas com fichas paradas'],
   culto_sem_cadastro: ['culto sem cadastro', 'cultos sem cadastro'],
   voltou: ['visitante que voltou à igreja', 'visitantes que voltaram à igreja'],
+  oracao: ['pedido de oração', 'pedidos de oração'],
 }
 
 export function textoPush(alertas: Alerta[]): { titulo: string; corpo: string } {

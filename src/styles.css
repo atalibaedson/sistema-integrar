@@ -2157,3 +2157,7 @@ button.eq-resumo { cursor: default; }
   .fx-passo dd { margin-bottom: 6px; }
   .fx-desvios { grid-template-columns: 1fr; }
 }
+
+/* Ficha: "já visita uma Conexão" (atalho direto ao líder na 1ª semana) */
+.rot-ja-frequenta { margin: 4px 0 12px; }
+.rot-ja-frequenta .campo > span { color: var(--text-2); }

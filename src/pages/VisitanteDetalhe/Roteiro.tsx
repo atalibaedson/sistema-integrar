@@ -1,14 +1,14 @@
 import { useState } from 'react'
 import { getEstado, interacoesDe, templatesPorEtapa, useAppState, usuarioPorId } from '../../store'
 import {
-  estiloStatus, GRAU_LABEL, rotuloStatus, rotuloTipoInteracao, TIPO_INTERACAO_LABEL,
+  estiloStatus, GRAU_LABEL, JA_VISITA_CONEXAO, rotuloStatus, rotuloTipoInteracao, TIPO_INTERACAO_LABEL,
   type EtapaFluxo, type GrauAbertura, type Status, type TipoInteracao, type Visitante,
 } from '../../types'
 import {
-  aplicarTemplate, atualizarVisitante, desfazerUltimaMudanca, encaminharParaBatismo, linkWhatsApp, mudarStatus,
+  aplicarTemplate, atualizarVisitante, desfazerUltimaMudanca, encaminharParaBatismo, encaminharQuemJaFrequenta, linkWhatsApp, mudarStatus,
   proximoTipoContato, registrarBatismoRealizado, registrarInteracao, type Classificacao,
 } from '../../actions'
-import { IcoAlerta, IcoCheck, IcoDesfazer, IcoEditar, IcoGota, IcoMensagem, IcoRelogio, IcoWhats, IcoX } from '../../icones'
+import { IcoAlerta, IcoCasa, IcoCheck, IcoDesfazer, IcoEditar, IcoGota, IcoMensagem, IcoRelogio, IcoWhats, IcoX } from '../../icones'
 import { alertasConfig } from '../../alertas'
 import { retornoRecente } from '../../retornos'
 import { toast } from '../../toast'
@@ -24,14 +24,23 @@ const PASSO_DO_STATUS: Record<Status, number> = {
 }
 
 export default function Roteiro({ v }: { v: Visitante }) {
+  const s = useAppState()
   const passoAtual = PASSO_DO_STATUS[v.status]
   const concluido = v.status === 'integrado'
   const dataDe = (para: Status) => v.historicoStatus.find((h) => h.para === para)?.data
+  // A entrega se conclui quando o líder fala com a pessoa (registro do líder depois do
+  // encaminhamento); sem esse registro, na visita. Antes, a 1ª semana e a entrega
+  // mostravam a mesma data.
+  const encaminhadoEm = dataDe('encaminhado_lider')
+  const liderFalouEm = encaminhadoEm
+    ? interacoesDe(s, v.id).filter((i) => i.data >= encaminhadoEm && (i.autorPapel === 'lider' || (!!v.liderConexaoId && i.autorId === v.liderConexaoId)))
+      .map((i) => i.data).sort()[0]
+    : undefined
 
   const passos = [
     { n: 1, label: 'Cadastro', titulo: 'Cadastro realizado', quandoFeito: v.dataCadastro },
-    { n: 2, label: '1ª semana', titulo: 'Primeira semana de contatos', quandoFeito: dataDe('encaminhado_lider') },
-    { n: 3, label: 'Entrega', titulo: 'Entrega ao líder do grupo', quandoFeito: dataDe('encaminhado_lider') },
+    { n: 2, label: '1ª semana', titulo: 'Primeira semana de contatos', quandoFeito: encaminhadoEm },
+    { n: 3, label: 'Entrega', titulo: 'Entrega ao líder do grupo', quandoFeito: liderFalouEm ?? dataDe('visitou') },
     { n: 4, label: 'Visita', titulo: 'Visita ao grupo', quandoFeito: dataDe('visitou') },
     { n: 5, label: 'Líder assume', titulo: 'Líder assume o acompanhamento', quandoFeito: dataDe('transferido') },
     {
@@ -171,6 +180,9 @@ function PassoAtual({ v, passo }: { v: Visitante; passo: number }) {
           <span className={`chip-num ${fez('celebracao') ? 'feito' : ''}`}><span className="n">{fez('celebracao') ? '✓' : '3'}</span>Convite para a celebração</span>
         </div>
         {v.status !== 'em_espera' && v.status !== 'recusou' && <PrazoProximoContato v={v} />}
+        {v.desejaConexao === JA_VISITA_CONEXAO && ['novo', 'em_contato', 'aguardando_resposta'].includes(v.status) && (
+          <JaFrequenta v={v} />
+        )}
 
         {v.status === 'em_espera' && (
           <div className="alerta alerta-warn" style={{ marginBottom: 10 }}>
@@ -660,6 +672,33 @@ function EscolherConexao({ v }: { v: Visitante }) {
         const cx = s.conexoes.find((c) => c.id === id)
         if (cx) atualizarVisitante(v.id, { conexaoId: cx.id, liderConexaoId: cx.liderId })
       }}><IcoCheck size={14} /> Usar esta {termo}</button>
+    </div>
+  )
+}
+
+/* ================= Já visita uma Conexão: direto ao líder ================= */
+// Quem marcou no cadastro "Já estou visitando uma" não precisa dos convites da semana:
+// confirma o grupo (o sugerido vem marcado) e passa direto ao líder.
+function JaFrequenta({ v }: { v: Visitante }) {
+  const s = useAppState()
+  const [id, setId] = useState(v.conexaoId ?? '')
+  const termo = s.config.termoGrupo?.trim() || 'Conexão'
+  const primeiroNome = v.nome.split(' ')[0]
+  return (
+    <div className="alerta alerta-info rot-ja-frequenta">
+      <IcoCasa size={16} />
+      <div>
+        <div><b>{primeiroNome} disse que já visita uma {termo}.</b> Confirme qual e passe direto ao líder, sem a sequência de convites.</div>
+        <div style={{ display: 'flex', gap: 8, alignItems: 'end', flexWrap: 'wrap', marginTop: 8 }}>
+          <label className="campo" style={{ marginBottom: 0, minWidth: 220 }}><span>Qual {termo}?</span>
+            <SelectConexao valor={id} onMudar={setId} />
+          </label>
+          <button className="btn" disabled={!id} onClick={() => {
+            encaminharQuemJaFrequenta(v.id, id)
+            toast(`${primeiroNome} foi passado(a) ao líder`)
+          }}><IcoCheck size={14} /> Passar ao líder</button>
+        </div>
+      </div>
     </div>
   )
 }

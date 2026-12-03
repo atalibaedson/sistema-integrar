@@ -66,7 +66,7 @@ export function aplicarRetornos(s: AppState, agora: Date = new Date()): AppState
     const o = fichaOriginal(s.visitantes, d.whatsapp)
     if (!o || o.id === d.id || !ehRetorno(o, d.dataCadastro)) continue
     const atual = porId.get(o.id)!
-    const anotado = anotarRetorno(atual, { fichaId: d.id, em: d.dataCadastro, culto: d.cultoPrimeiraVisita, origem: d.origem as Origem }, agora)
+    const anotado = anotarRetorno(atual, { fichaId: d.id, em: d.dataCadastro, culto: d.cultoPrimeiraVisita, origem: d.origem as Origem, pedidoOracao: d.pedidoOracao }, agora)
     if (anotado !== atual) { porId.set(o.id, anotado); mudou = true }
   }
   return mudou ? { ...s, visitantes: s.visitantes.map((v) => porId.get(v.id) ?? v) } : s

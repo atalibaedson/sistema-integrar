@@ -57,6 +57,9 @@ aprovação de conta e aplica a identidade da igreja (cores + rótulos).
   (`cadastrarVisitante`); o QR chega como ficha `encerrado` (SQL `anexar_visitante`) e `aplicarRetornos` (em
   `executarAutomacoes`) a converte. "Não quero contato" no cadastro → nasce `em_espera`. Sem dias fixos de contato:
   o prazo do próximo contato sai de Configurações → Avisos. Encaminhar ao líder exige Conexão escolhida.
+- `distribuicao.ts` — quem recebe o visitante novo (PURO; cópia em `_shared/`, usada também pela função
+  `cadastrar-visitante` no cadastro pelo QR): o integrador com menos fichas em andamento (sem integrador, a Gestão).
+  "Já estou visitando uma" (`JA_VISITA_CONEXAO`) tem atalho na ficha direto ao líder; pedido de oração vira o aviso `oracao`.
 - `campos.tsx` — componentes de formulário compartilhados (Escolha, BotaoSalvar,
   SeletorData) usados pelo autocadastro público e pelo cadastro da equipe.
 
@@ -130,7 +133,7 @@ grande), `NovoVisitante`, `PainelLider`, `Equipe/` (pasta: `index` lista + resum
 
 ### Avisos e push (não quebrar)
 
-- `src/alertas.ts`, `src/regras-acesso.ts` e `src/types.ts` têm CÓPIA em
+- `src/alertas.ts`, `src/regras-acesso.ts`, `src/types.ts` (e `regras-membros.ts`, `distribuicao.ts`) têm CÓPIA em
   `supabase/functions/_shared/` (gerada por `npm run sincronizar:servidor`). Mudou um deles?
   Rode o script e republique a função `alertas-push` — o teste `servidor-sincronizado`
   barra o deploy se esquecer. Esses arquivos não podem importar nada de navegador/React.

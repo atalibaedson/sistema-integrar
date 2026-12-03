@@ -1,9 +1,10 @@
 // Operações de negócio — fluxo principal (seção 7) e exceções (seção 8)
 import type { AppState, HorarioContato, Interacao, Origem, Papel, SituacaoBatismo, SituacaoCivil, Status, StatusAcesso, Usuario, Visitante } from './types'
-import { rotuloPapel, SITUACAO_BATISMO_LABEL } from './types'
+import { JA_VISITA_CONEXAO, rotuloPapel, SITUACAO_BATISMO_LABEL } from './types'
 import { aplicarTransicao, mesesDesde } from './machine'
 import { anotarRetorno, ehRetorno, fichaOriginal, retornoRecente } from './retornos'
-import { comExclusoes, consolidadoresAtivos, estadoEhVirgem, getEstado, interacoesDe, primeiraGestaoIntegracao, setEstado, sincronizarAgora, uid } from './store'
+import { responsavelComMenosFichas } from './distribuicao'
+import { comExclusoes, estadoEhVirgem, getEstado, interacoesDe, primeiraGestaoIntegracao, setEstado, sincronizarAgora, uid } from './store'
 import { registrarAuditoria } from './auditoria'
 import { getUsuarioAtualId, usuarioAtual } from './acesso'
 import { aguardarVinculoIgreja, aprovarNoServidor, getSessaoReal, moverPedidoNoServidor, solicitarAcesso, supabase, virarPrimeiroAdminNoServidor, type ResultadoServidor } from './supabaseClient'
@@ -169,7 +170,7 @@ export function cadastrarVisitante(input: NovoVisitanteInput): ResultadoTriagem 
     if (!ehRetorno(original, agora)) {
       return { visitante: original, duplicadoDe, jaTinhaFicha: 'mesmo_culto', avisos: [`${original.nome} já foi cadastrado(a) neste culto. Esta é a ficha que já existia.`] }
     }
-    const anotado = anotarRetorno(original, { fichaId: `equipe-${uid()}`, em: agora, culto: input.cultoPrimeiraVisita, origem: input.origem })
+    const anotado = anotarRetorno(original, { fichaId: `equipe-${uid()}`, em: agora, culto: input.cultoPrimeiraVisita, origem: input.origem, pedidoOracao: input.pedidoOracao?.trim() || undefined })
     setEstado((st) => ({ ...st, visitantes: st.visitantes.map((v) => (v.id === original.id ? anotado : v)) }))
     registrarAuditoria('↩️ Registrou que o visitante voltou à igreja', {
       alvoTipo: 'visitante', alvoId: original.id, alvoNome: original.nome,
@@ -193,11 +194,12 @@ export function cadastrarVisitante(input: NovoVisitanteInput): ResultadoTriagem 
   const noEscuro = estadoEhVirgem()
   // Prioriza quem está cadastrando (se for consolidador/coordenação ativo) como
   // responsável — do contrário, a pessoa perde o acesso à própria ficha ao salvar.
+  // Os demais (pastor, acolhedor…) entregam a quem está com menos fichas (distribuicao.ts).
   const euAtual = usuarioAtual(s, getUsuarioAtualId())
   const responsavel = noEscuro ? undefined
-    : (euAtual && (euAtual.papeis.includes('consolidador') || euAtual.papeis.includes('coordenacao')))
+    : (euAtual && euAtual.ativo && (euAtual.papeis.includes('consolidador') || euAtual.papeis.includes('coordenacao')))
       ? euAtual
-      : consolidadoresAtivos(s)[0]
+      : responsavelComMenosFichas(s)
   const conexao = noEscuro ? undefined : sugerirConexao(s, input.bairro, input.situacaoCivil, input.flagMenorIdade)
 
   const visitante: Visitante = {
@@ -346,6 +348,28 @@ export function mudarStatus(visitanteId: string, para: Visitante['status'], moti
     ),
   }))
   registrarAuditoria('Mudou status', { alvoTipo: 'visitante', alvoId: visitanteId, alvoNome: nome, detalhe: `→ ${para} (${motivo})` })
+}
+
+// Disse no cadastro que JÁ visita uma Conexão: não precisa da sequência de convites da
+// primeira semana. Confirma o grupo e passa direto ao líder (o "novo" passa pelo contato,
+// porque o funil não pula etapas).
+export function encaminharQuemJaFrequenta(visitanteId: string, conexaoId: string) {
+  const s = getEstado()
+  const cx = s.conexoes.find((c) => c.id === conexaoId)
+  const v = s.visitantes.find((x) => x.id === visitanteId)
+  if (!cx || !v || !['novo', 'em_contato', 'aguardando_resposta'].includes(v.status)) return
+  const termo = s.config.termoGrupo?.trim() || 'Conexão'
+  const motivo = `Já visita ${cx.nome} (informou no cadastro) — direto ao líder`
+  setEstado((st) => ({
+    ...st,
+    visitantes: st.visitantes.map((x) => {
+      if (x.id !== visitanteId) return x
+      let n: Visitante = { ...x, conexaoId: cx.id, liderConexaoId: cx.liderId }
+      if (n.status === 'novo') n = aplicarTransicao(n, 'em_contato', `Já visita uma ${termo}`, true)
+      return aplicarTransicao(n, 'encaminhado_lider', motivo)
+    }),
+  }))
+  registrarAuditoria('Mudou status', { alvoTipo: 'visitante', alvoId: v.id, alvoNome: v.nome, detalhe: `→ encaminhado_lider (${motivo})` })
 }
 
 export function atualizarVisitante(visitanteId: string, patch: Partial<Visitante>) {
@@ -508,6 +532,10 @@ export function proximaAcao(s: AppState, v: Visitante): AcaoSugerida {
   // Pediu no cadastro para não receber contato (e ainda não houve conversa)
   if (v.desejaContato === false && ints.length === 0 && (v.status === 'novo' || v.status === 'em_espera')) {
     return { titulo: 'Pediu para não receber contato', detalhe: 'Só informativos (convite para a celebração). Se a pessoa procurar a igreja, registre o contato.' }
+  }
+  // Disse no cadastro que já visita uma Conexão: confirmar qual e passar ao líder
+  if (v.desejaConexao === JA_VISITA_CONEXAO && ['novo', 'em_contato', 'aguardando_resposta'].includes(v.status)) {
+    return { titulo: 'Já visita um grupo: passar ao líder', detalhe: 'Confirme qual é o grupo na ficha e passe direto ao líder, sem a sequência de convites.', urgente: true }
   }
   switch (v.status) {
     case 'novo':

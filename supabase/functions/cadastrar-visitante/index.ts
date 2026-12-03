@@ -12,6 +12,8 @@
 //
 // Depende da função SQL public.anexar_visitante (ver supabase/sql/01_...).
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2'
+import { responsavelComMenosFichas } from '../_shared/distribuicao.ts'
+import type { Usuario, Visitante } from '../_shared/types.ts'
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
@@ -65,9 +67,10 @@ Deno.serve(async (req) => {
   const statusInicial = !whatsValido ? 'encerrado' : semContato ? 'em_espera' : 'novo'
 
   // Monta a ficha no mesmo formato do app (types.ts / cadastrarVisitante).
-  // A sugestão de Conexão e o responsável NÃO são definidos aqui — a Gestão da
-  // Integração distribui depois (o cadastro entra "sem responsável", que o
-  // Painel já sinaliza). WhatsApp inválido entra encerrado na triagem.
+  // A sugestão de Conexão NÃO é definida aqui (fica para a ficha). O responsável é
+  // quem está com menos fichas em andamento (distribuicao.ts, a mesma regra do app);
+  // se não der para escolher, entra "sem responsável" e a Gestão é avisada.
+  // WhatsApp inválido entra encerrado na triagem.
   const visitante: Record<string, unknown> = {
     id: uid(),
     nome,
@@ -116,6 +119,22 @@ Deno.serve(async (req) => {
     Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? '',
     { auth: { autoRefreshToken: false, persistSession: false } },
   )
+
+  // Responsável: lê só a equipe e as fichas da igreja (nada volta para o navegador).
+  // Quem já tem ficha (mesmo WhatsApp) não ganha responsável aqui: o app anota o retorno
+  // na ficha original, que já tem quem acompanhe.
+  if (statusInicial !== 'encerrado') {
+    try {
+      const { data: linha } = await supabaseAdmin.from('estados').select('dados').eq('igreja_id', igrejaId).maybeSingle()
+      const dados = (linha?.dados ?? {}) as { usuarios?: Usuario[]; visitantes?: Visitante[] }
+      const visitantes = dados.visitantes ?? []
+      const jaTemFicha = visitantes.some((v) => so_digitos(v.whatsapp) === whats)
+      const escolhido = jaTemFicha ? undefined : responsavelComMenosFichas({ usuarios: dados.usuarios ?? [], visitantes })
+      if (escolhido) visitante.responsavelId = escolhido.id
+    } catch {
+      // Sem responsável não impede o cadastro: a Gestão recebe o aviso "sem responsável"
+    }
+  }
 
   // Append atômico no servidor: a função SQL trava a linha da igreja, checa
   // duplicidade por WhatsApp e anexa. Sem isso, uma gravação do app poderia
